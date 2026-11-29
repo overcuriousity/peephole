@@ -38,9 +38,9 @@ impl FromRequestParts<Arc<AdminState>> for SessionUser {
 /// (`secure_cookies = false`) cannot use the prefix.
 pub fn session_cookie_name(cfg: &crate::config::Config) -> &'static str {
     if cfg.webauthn().secure_cookies {
-        "__Host-peephole_session"
+        "__Host-peephole-session"
     } else {
-        "peephole_session"
+        "peephole-session"
     }
 }
 
@@ -716,7 +716,7 @@ secure_cookies = {secure}
             .header("content-type", "application/x-www-form-urlencoded");
         if let Some(t) = cookie {
             b = b
-                .header("cookie", format!("peephole_session={t}"))
+                .header("cookie", format!("peephole-session={t}"))
                 .header("sec-fetch-site", "same-origin");
         }
         let r = app
@@ -759,7 +759,7 @@ secure_cookies = {secure}
         let (st, set, _) = send(&app, "POST", "/login/password", None, &form).await;
         assert_eq!(st, StatusCode::SEE_OTHER);
         let set = set.expect("session cookie");
-        assert!(set.starts_with("peephole_session="), "{set}");
+        assert!(set.starts_with("peephole-session="), "{set}");
         // Password only: no security-key ceremony starts.
         state
             .store
@@ -1104,12 +1104,12 @@ secure_cookies = {secure}
     #[test]
     fn behind_tls_cookies_use_the_host_prefix() {
         let c = session_cookie(&cfg(true), "t".into()).to_string();
-        assert!(c.starts_with("__Host-peephole_session=t"), "{c}");
+        assert!(c.starts_with("__Host-peephole-session=t"), "{c}");
         assert!(c.contains("Secure") && c.contains("Path=/"), "{c}");
         assert!(!c.contains("Domain"), "{c}");
         // Plain http (tests, local dev) cannot use the prefix.
         let c = session_cookie(&cfg(false), "t".into()).to_string();
-        assert!(c.starts_with("peephole_session=t"), "{c}");
+        assert!(c.starts_with("peephole-session=t"), "{c}");
     }
 
     #[test]
