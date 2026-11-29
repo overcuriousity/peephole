@@ -23,7 +23,10 @@ pub const KEY_LABEL: &[u8] = b"peephole rdap spot-check v1";
 pub fn designated(me_key: &[u8; 32], ip: &str) -> bool {
     use aws_lc_rs::hmac;
     let tag = hmac::sign(&hmac::Key::new(hmac::HMAC_SHA256, me_key), ip.as_bytes());
-    let n = u64::from_be_bytes(tag.as_ref()[..8].try_into().expect("8 bytes"));
+    let Some(head) = tag.as_ref().first_chunk::<8>() else {
+        return false;
+    };
+    let n = u64::from_be_bytes(*head);
     n % 10_000 < (CHECK_SHARE * 10_000.0) as u64
 }
 

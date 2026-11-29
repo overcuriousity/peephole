@@ -1,0 +1,22 @@
+# cargo about generate about.hbs -o THIRD-PARTY-LICENSES
+# The same list as [licenses] allow in deny.toml.
+accepted = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "MPL-2.0",
+  "OFL-1.1",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+]
+workarounds = ["ring", "rustls"]
+# Only what is compiled into the binary.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true

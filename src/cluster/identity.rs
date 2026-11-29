@@ -159,6 +159,7 @@ impl Identity {
 
     /// A secret of this node for one purpose (`label`), derived from its
     /// key: nobody else can compute it.
+    #[expect(clippy::expect_used, reason = "HMAC-SHA256 tags are always 32 bytes")]
     pub fn derive_key(&self, label: &[u8]) -> [u8; 32] {
         use aws_lc_rs::hmac;
         let tag = hmac::sign(&hmac::Key::new(hmac::HMAC_SHA256, &self.seed), label);

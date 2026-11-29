@@ -371,7 +371,7 @@ pub fn csv_header() -> String {
 
 /// CSV data rows, without the header: every field quoted, lists and
 /// objects as JSON, blobs in base64.
-pub fn csv_rows(rows: &[ExportRow]) -> String {
+pub fn csv_rows(rows: &[ExportRow]) -> anyhow::Result<String> {
     let mut w = csv::WriterBuilder::new()
         .quote_style(csv::QuoteStyle::Always)
         .has_headers(false)
@@ -398,9 +398,10 @@ pub fn csv_rows(rows: &[ExportRow]) -> String {
                 }
             })
             .collect();
-        w.write_record(&cells).expect("writing to memory");
+        w.write_record(&cells)?;
     }
-    String::from_utf8(w.into_inner().expect("writing to memory")).expect("valid UTF-8")
+    let bytes = w.into_inner().map_err(|e| e.into_error())?;
+    Ok(String::from_utf8(bytes)?)
 }
 
 /// Timesketch-ingestible JSON Lines.
@@ -647,7 +648,7 @@ fn fill_ip(
     row.shared = ctx
         .shared
         .get(&ip_id)
-        .map(|s| serde_json::to_value(s).expect("plain struct"));
+        .and_then(|s| serde_json::to_value(s).ok());
 }
 
 fn request_row(
@@ -923,7 +924,7 @@ pub fn stream_requests_counted(
             let (chunk, parquet) = tokio::task::spawn_blocking(move || {
                 let mut out = vec![];
                 match format {
-                    Format::Csv => out.extend_from_slice(csv_rows(&rows).as_bytes()),
+                    Format::Csv => out.extend_from_slice(csv_rows(&rows)?.as_bytes()),
                     Format::Jsonl => out.extend_from_slice(jsonl_rows(&rows).as_bytes()),
                     Format::Parquet => {
                         let w = parquet
@@ -988,7 +989,7 @@ mod tests {
 
     #[test]
     fn csv_has_every_column_and_escaped_row() {
-        let csv = csv_rows(&[row()]);
+        let csv = csv_rows(&[row()]).unwrap();
         let header = csv_header();
         for col in COLUMNS {
             assert!(header.split(',').any(|h| h.trim() == *col), "{col}");
@@ -1007,7 +1008,7 @@ mod tests {
         let mut r = row();
         r.query = Some("=HYPERLINK(\"http://evil\")".into());
         r.method = "-2+3".into();
-        let csv = csv_rows(&[r]);
+        let csv = csv_rows(&[r]).unwrap();
         assert!(csv.contains("\"'=HYPERLINK"), "{csv}");
         assert!(csv.contains("\"'-2+3\""), "{csv}");
     }
@@ -1018,7 +1019,7 @@ mod tests {
     fn csv_keeps_base64_intact() {
         let mut r = row();
         r.body = Some(vec![0xf8, 0x01]);
-        let csv = csv_rows(&[r]);
+        let csv = csv_rows(&[r]).unwrap();
         let rec = csv::ReaderBuilder::new()
             .has_headers(false)
             .from_reader(csv.as_bytes())

@@ -20,6 +20,8 @@ tokio::task_local! {
 
 /// The project's source repository.
 pub const REPO: &str = "https://github.com/overcuriousity/peephole";
+/// The placeholder origin in the API page's curl examples.
+pub const EXAMPLE_ORIGIN: &str = "https://<this host>";
 
 impl Chrome {
     /// Where this build comes from: a release tag's release page, else its

@@ -54,6 +54,10 @@ const REPORT_UNMATCHED: usize = 25;
 /// time, by name), from `build.rs`.
 pub const BUILTIN: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/builtin_evidence.rs"));
 
+#[expect(
+    clippy::expect_used,
+    reason = "the catalogues are compiled in; unit tests parse them"
+)]
 static CATALOGUE: LazyLock<Catalogue> =
     LazyLock::new(|| Catalogue::parse(BUILTIN).expect("built-in evidence catalogues"));
 
@@ -62,6 +66,10 @@ static CATALOGUE: LazyLock<Catalogue> =
 static CURRENT: LazyLock<RwLock<Arc<Catalogue>>> =
     LazyLock::new(|| RwLock::new(Arc::new(current_with(&crate::intel::hosting::builtin()))));
 
+#[expect(
+    clippy::expect_used,
+    reason = "the catalogues are compiled in; unit tests parse them"
+)]
 fn current_with(asns: &BTreeSet<i64>) -> Catalogue {
     Catalogue::parse(BUILTIN)
         .expect("built-in evidence catalogues")
@@ -1292,13 +1300,16 @@ const SHARING_RULES: &[SharingRule] = &[
         any: &[&[CONSUMER]],
         shows: &[CONSUMER],
     },
-    SharingRule {
-        state: Sharing::Insufficient,
-        tor: false,
-        any: &[&[]],
-        shows: &[],
-    },
+    INSUFFICIENT,
 ];
+
+/// Rule 8: matches every address, so [`reading`] always finds a rule.
+const INSUFFICIENT: SharingRule = SharingRule {
+    state: Sharing::Insufficient,
+    tor: false,
+    any: &[&[]],
+    shows: &[],
+};
 
 /// The direction text beside every reading above rule 1.
 pub const SHARING_DIRECTION: &str = "This reading says how many parties may share this \
@@ -1407,7 +1418,7 @@ pub fn reading(rows: &[EvidenceRow], tor_exit: bool) -> Reading {
     let rule = SHARING_RULES
         .iter()
         .find(|t| (t.tor && tor_exit) || t.any.iter().any(|all| all.iter().all(|c| has(*c))))
-        .expect("rule 8 always matches");
+        .unwrap_or(&INSUFFICIENT);
     Reading {
         state: rule.state,
         v: rows.iter().map(|r| r.v).max().unwrap_or(EVIDENCE_V),

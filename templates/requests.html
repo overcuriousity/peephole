@@ -48,7 +48,7 @@
 {% include "_request_filter_hidden.html" %}
 {% endif %}
 <div class="table-wrap wide"><table>
-  <thead><tr>{% if can_delete %}<th class="check"><input type="checkbox" data-check-all="bulk-form" aria-label="Select all rows on this page"></th>{% endif %}<th>Time (UTC)</th><th>IP</th><th>Method</th><th>Path</th><th>Sev</th><th>Labels</th>{% if !nodes.is_empty() %}<th>Node</th>{% endif %}{% if chrome.authed %}<th></th>{% endif %}</tr></thead>
+  <thead><tr>{% if can_delete %}<th class="check"><input type="checkbox" data-check-all="bulk-form" aria-label="Select all rows on this page"></th>{% endif %}<th>Time (UTC)</th><th>IP</th><th>Method</th><th>Path</th><th>Sev</th><th>Labels</th>{% if !nodes.is_empty() %}<th>Node</th>{% endif %}{% if chrome.authed %}<th class="col-actions"><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
   <tbody>
   {% for r in page.items %}
     <tr data-sev="{{ r.severity }}">
@@ -60,7 +60,7 @@
       <td>{% let sev = r.severity %}{% include "_severity.html" %}</td>
       <td><span class="chips">{% let lab_list = r.labels() %}{% let owasp_list = r.owasp() %}{% include "_labels.html" %}</span></td>
       {% if !nodes.is_empty() %}<td class="muted">{{ r.node.as_deref().unwrap_or("") }}</td>{% endif %}
-      {% if chrome.authed %}<td class="nowrap">{% include "_canary_marks.html" %}<a class="btn btn-sm btn-ghost" href="/admin/requests/{{ r.id }}">inspect</a></td>{% endif %}
+      {% if chrome.authed %}<td class="nowrap">{% include "_canary_marks.html" %}<a href="/admin/requests/{{ r.id }}">inspect</a></td>{% endif %}
     </tr>
   {% endfor %}
   {% if page.items.is_empty() %}<tr><td colspan="{{ 7 + (!nodes.is_empty()) as usize + can_delete as usize }}" class="empty">No requests match.</td></tr>{% endif %}

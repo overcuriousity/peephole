@@ -1,4 +1,6 @@
 /target
 /assets/app.css
 /tools/node_modules
-.superpowers/brainstorm/
+# Agent working files are never committed.
+.superpowers/
+.claude/

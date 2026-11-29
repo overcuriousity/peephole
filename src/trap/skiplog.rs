@@ -127,9 +127,9 @@ impl SkipLog {
         let to = [ip, r.last].into_iter().find(|a| map.contains_key(a));
         if rate > 0
             && r.in_sec >= rate
-            && let Some(to) = to
+            && let Some(row) = to.and_then(|to| map.get_mut(&to))
         {
-            map.get_mut(&to).expect("found above").dropped += 1;
+            row.dropped += 1;
             return None;
         }
         r.in_sec += 1;

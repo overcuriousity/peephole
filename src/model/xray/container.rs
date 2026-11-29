@@ -9,6 +9,7 @@
 use std::collections::VecDeque;
 use std::sync::LazyLock;
 
+use super::pieces::regex;
 use regex::bytes::Regex;
 use serde::de::IgnoredAny;
 use serde_json::Value;
@@ -49,38 +50,32 @@ const COLLAPSE_MIN: usize = 3;
 const CHR_MIN: usize = 3;
 
 static CONTENT_DISPOSITION: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?im-u)^content-disposition:").expect("static regex"));
+    LazyLock::new(|| regex(r"(?im-u)^content-disposition:"));
 static PHP_BLOCK: LazyLock<Regex> = LazyLock::new(|| {
     // `eval('?>' . …)`: that string closes nothing.
-    Regex::new(r#"(?is-u)<\?(?:php|=)((?:'\?>'|"\?>"|.)*?)(?:\?>|\z)"#).expect("static regex")
+    regex(r#"(?is-u)<\?(?:php|=)((?:'\?>'|"\?>"|.)*?)(?:\?>|\z)"#)
 });
 /// `-d allow_url_include=1`, with the soft hyphen (0xAD) CVE-2012-1823
 /// style requests use for the dash.
-static PHP_CGI: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?-u)(?:^|[ \t])(?:\xAD|-)d[ \t]*[A-Za-z_]+[ \t]*=").expect("static regex")
-});
+static PHP_CGI: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?-u)(?:^|[ \t])(?:\xAD|-)d[ \t]*[A-Za-z_]+[ \t]*="));
 /// `f(g('literal'` : a chain of calls around one string literal.
 static CALL_CHAIN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"(?s-u)((?:[A-Za-z0-9_]+\s*\(\s*)+)(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")"#)
-        .expect("static regex")
+    regex(r#"(?s-u)((?:[A-Za-z0-9_]+\s*\(\s*)+)(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")"#)
 });
-static JSON_STRING: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"(?s-u)"(?:[^"\\]|\\.)*""#).expect("static regex"));
-static IDENT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?-u)[A-Za-z0-9_]+").expect("static regex"));
+static JSON_STRING: LazyLock<Regex> = LazyLock::new(|| regex(r#"(?s-u)"(?:[^"\\]|\\.)*""#));
+static IDENT: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)[A-Za-z0-9_]+"));
 static CHR_RUN: LazyLock<Regex> = LazyLock::new(|| {
     let one = r"chr\s*\(\s*(?:0x[0-9a-f]{1,2}|[0-9]{1,3})\s*\)";
-    Regex::new(&format!(r"(?i-u){one}(?:\s*\.\s*{one})+")).expect("static regex")
+    regex(&format!(r"(?i-u){one}(?:\s*\.\s*{one})+"))
 });
-static CHR_ONE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i-u)chr\s*\(\s*(0x[0-9a-f]{1,2}|[0-9]{1,3})").expect("static regex")
-});
+static CHR_ONE: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?i-u)chr\s*\(\s*(0x[0-9a-f]{1,2}|[0-9]{1,3})"));
 /// A word shell text would hold. `x.sh` and `ssh` are not `sh`.
 static SHELL_WORD: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+    regex(
         r"(?-u)(?:^|[^A-Za-z0-9_.-])(?:wget|curl|tftp|ftpget|scp|busybox|sh|bash|ash|chmod|eval|python[23]?|perl|nc|ncat|netcat|certutil|powershell|pwsh)(?:[^A-Za-z0-9_-]|$)|/dev/(?:tcp|udp)/",
     )
-    .expect("static regex")
 });
 
 /// Parse `source` into its layers.

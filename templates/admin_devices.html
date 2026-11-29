@@ -25,7 +25,7 @@
   <div class="card-head"><h2>Paired devices</h2></div>
   {% if devices.is_empty() %}{{ e::empty("No devices paired yet.") }}{% else %}
   <div class="table-wrap"><table class="stack-narrow devices">
-    <thead><tr><th>Name</th><th>Scopes</th><th>Paired by</th><th>Created (UTC)</th><th>Last seen (UTC)</th><th></th></tr></thead>
+    <thead><tr><th>Name</th><th>Scopes</th><th>Paired by</th><th>Created (UTC)</th><th>Last seen (UTC)</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>{% for d in devices %}
       <tr>
         <td class="name">{{ d.name }}</td><td class="mono" data-label="scopes">{{ d.scopes }}</td><td data-label="paired by">{{ d.paired_by }}</td>
@@ -57,7 +57,7 @@
   {% endif %}
   {% if keys.is_empty() %}{{ e::empty("No API keys yet.") }}{% else %}
   <div class="table-wrap"><table class="stack-narrow devices">
-    <thead><tr><th>Label</th><th>Scopes</th><th>Created by</th><th>Created (UTC)</th><th>Last used (UTC)</th><th></th></tr></thead>
+    <thead><tr><th>Label</th><th>Scopes</th><th>Created by</th><th>Created (UTC)</th><th>Last used (UTC)</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>{% for d in keys %}
       <tr>
         <td class="name">{{ d.name }}</td><td class="mono" data-label="scopes">{{ d.scopes }}</td><td data-label="created by">{{ d.paired_by }}</td>

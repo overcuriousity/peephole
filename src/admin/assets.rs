@@ -51,19 +51,19 @@ static ASSETS: &[Asset] = &[
         bytes: include_bytes!("../../assets/js/xray.js"),
     },
     Asset {
-        path: "fonts/inter-400.woff2",
+        path: "fonts/atkinson-next-400.woff2",
         mime: "font/woff2",
-        bytes: include_bytes!("../../assets/fonts/inter-400.woff2"),
+        bytes: include_bytes!("../../assets/fonts/atkinson-next-400.woff2"),
     },
     Asset {
-        path: "fonts/inter-500.woff2",
+        path: "fonts/atkinson-next-500.woff2",
         mime: "font/woff2",
-        bytes: include_bytes!("../../assets/fonts/inter-500.woff2"),
+        bytes: include_bytes!("../../assets/fonts/atkinson-next-500.woff2"),
     },
     Asset {
-        path: "fonts/inter-600.woff2",
+        path: "fonts/atkinson-next-600.woff2",
         mime: "font/woff2",
-        bytes: include_bytes!("../../assets/fonts/inter-600.woff2"),
+        bytes: include_bytes!("../../assets/fonts/atkinson-next-600.woff2"),
     },
     Asset {
         path: "fonts/jetbrains-mono-400.woff2",

@@ -213,6 +213,10 @@ impl Guards {
     }
 
     /// A recording slot, waited for while [`MAX_RECORDING`] are running.
+    #[expect(
+        clippy::expect_used,
+        reason = "the recording semaphore is never closed"
+    )]
     async fn slot(&self) -> tokio::sync::OwnedSemaphorePermit {
         self.recording
             .0

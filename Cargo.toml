@@ -1,6 +1,6 @@
 [package]
 name = "peephole"
-version = "0.24.1"
+version = "2026.11.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 # Oldest toolchain that builds this crate (sqlx 0.9 needs 1.94); CI checks it.
@@ -87,6 +87,13 @@ bytes = "1"
 tempfile = "3"
 webauthn-authenticator-rs = { version = "0.5", features = ["softpasskey"] }
 webauthn-rs-proto = "0.5"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
 
 [profile.release]
 # Smaller, faster release binary. panic stays "unwind": a panicking request

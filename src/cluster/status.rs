@@ -238,7 +238,7 @@ impl Status {
         let mut v: Vec<(Instant, IpAddr)> = all
             .iter()
             .filter(|(_, r)| Self::taken(r))
-            .map(|(ip, r)| (r.values().map(|(_, t)| *t).max().unwrap(), *ip))
+            .filter_map(|(ip, r)| Some((r.values().map(|(_, t)| *t).max()?, *ip)))
             .collect();
         v.sort_by_key(|x| std::cmp::Reverse(x.0));
         v.into_iter().map(|(_, ip)| ip).collect()

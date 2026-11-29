@@ -124,7 +124,7 @@ secure_cookies = false
     let session = store.create_session().await.unwrap();
     let mut stream = reqwest::Client::new()
         .get(format!("http://127.0.0.1:{admin}/admin/api/queue"))
-        .header("cookie", format!("peephole_session={session}"))
+        .header("cookie", format!("peephole-session={session}"))
         .send()
         .await
         .unwrap();

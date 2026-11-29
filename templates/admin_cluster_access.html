@@ -20,7 +20,7 @@
     <button class="btn btn-primary" type="submit">Create invite</button></form>
   {% if !invites.is_empty() %}
   <div class="table-wrap"><table>
-    <thead><tr><th>For</th><th>State</th><th>Uses</th><th>Expires (UTC)</th><th>Created (UTC)</th><th>Joined</th><th></th></tr></thead>
+    <thead><tr><th>For</th><th>State</th><th>Uses</th><th>Expires (UTC)</th><th>Created (UTC)</th><th>Joined</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>{% for i in invites %}<tr{% if !i.usable %} class="muted"{% endif %}>
       <td>{{ i.label }}</td>
       <td><span class="badge badge-status" data-status="{% if i.usable %}done{% else %}failed{% endif %}">{{ i.state }}</span></td>

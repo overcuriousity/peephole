@@ -233,8 +233,9 @@ pub(crate) fn walk_scripts(xml: &[u8], wanted: &[&str], f: &mut ScriptVisit<'_>)
                     }
                 }
                 "table" if stack.len() > 1 => {
-                    let (key, children) = stack.pop().expect("len > 1");
-                    if let Some(top) = stack.last_mut() {
+                    if let Some((key, children)) = stack.pop()
+                        && let Some(top) = stack.last_mut()
+                    {
                         top.1.push(Node::Table { key, children });
                     }
                 }
