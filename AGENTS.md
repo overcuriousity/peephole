@@ -4,10 +4,10 @@ peephole is a honeypot node: a trap listener records what scanners send, a scann
 
 ## Rules
 
-This app follows the overcuriousity dev manifest **v2026.11.1**:
-https://github.com/overcuriousity/overcuriousity-dev-manifest/tree/v2026.11.1/manifest
+This app follows the overcuriousity dev manifest **v2026.11.3**:
+https://github.com/overcuriousity/overcuriousity-dev-manifest/tree/v2026.11.3/manifest
 
-- Profile: workbench.
+- Language: rust. Kind: web (admin UI) plus daemon. Profile: workbench.
 - Read the manifest files in number order before changing UI, security or ops.
 - Before declaring work done, run `manifest/99-review-checklist.md` and `tools/oc-check.sh`.
 - Never commit agent working files (`.superpowers/`, `.claude/`, plans, specs, drafts for other repos).
@@ -36,29 +36,24 @@ https://github.com/overcuriousity/overcuriousity-dev-manifest/tree/v2026.11.1/ma
 2. Merging to `master` publishes the rolling `latest` prerelease (what `install.sh` installs by default).
 3. A versioned release: tag the merge commit `vYYYY.M.N` and push the tag. The tag must equal the `version` in `Cargo.toml` and the newest `## [YYYY.M.N] - date` heading in `CHANGELOG.md`; CI checks both and publishes an immutable release.
 
-## Deviations from the manifest
+## Deviations
 
-- Trap listener pages (`templates/trap.html`, the decoy personas in `src/trap/`) are self-contained responses that imitate other products, with inline styles and scripts, literal colours and foreign product names, by design; `tools/oc-check.sh` leaves them out, and the canvas fingerprint in `src/fingerprint/collector.js`, whose fixed colours are part of its input.
-- The systemd unit runs as root, with a reduced capability set, and without `DynamicUser` or `ProtectSystem`: nmap needs raw sockets, and unprivileged LXC containers have no mount namespaces.
-- No utoipa: `docs/openapi.json` is written by hand, and a test keeps it in parity with the `/api/v1` routes.
-- An own sessions table instead of tower-sessions.
-- An own migration runner (`src/store/migrations`) and runtime-checked sqlx queries; no `.sqlx` query data.
-- Assets are embedded with `include_bytes!` and the CSS layers bundled by `build.rs`, not rust-embed.
-- Device tokens are 256-bit random secrets stored as their SHA-256, not `<prefix>_<id>.<secret>` with argon2.
-- No thiserror: `anyhow` everywhere, `AppError` at the HTTP boundary.
-- Settings live at the top level of `config.toml`, not under `[app]`: moving them would break every deployed config.
-- No OIDC and no MCP server (the MCP endpoint on the trap is a decoy).
-
-## Not yet conforming (planned)
-
-- Static musl builds.
-- Offline bundles with `SHA256SUMS` and vendored source, and `install.sh --archive`.
-- A separate `release.yml` workflow.
-- A Host check against a `public_url` setting (421 on mismatch).
-- An offline (no-egress) switch for the intel refreshes.
-- `APP__SECTION__KEY` environment overrides and `*_FILE` secrets.
-- The workbench shell: rail, facets, inspector, status bar, container-query tiers.
-- Undo and Trash instead of confirm dialogs; type-to-confirm for irreversible actions.
-- A per-user, server-rendered theme and the text-size (compact) toggle.
-- Stat tiles.
-- Spacing snapped to the scale.
+| Rule | Deviation | Why | Status |
+|---|---|---|---|
+| SEC-01, SEC-03, SEC-04, VIS-06 | Trap listener pages (`templates/trap.html`, the decoy personas in `src/trap/`) imitate other products with inline styles and scripts, literal colours and foreign product names; the canvas fingerprint in `src/fingerprint/collector.js` uses fixed colours as input. `tools/oc-check.sh` leaves them out. | A honeypot has to look like what it imitates; these pages are never the app's own UI. | accepted |
+| OPS-22 | The systemd unit runs as root with a reduced capability set, without `DynamicUser` or `ProtectSystem`. | nmap needs raw sockets; unprivileged LXC containers have no mount namespaces. | accepted |
+| STK table | No utoipa: `docs/openapi.json` is written by hand, kept in parity with `/api/v1` by a test. | Owner decision. | accepted |
+| STK table | Own sessions table, own migration runner (`src/store/migrations`), runtime-checked sqlx queries, no `.sqlx`; assets via `include_bytes!` and `build.rs`, not rust-embed. No OIDC, no MCP server (the trap's MCP endpoint is a decoy). | Owner decision. | accepted |
+| STK-14 | `anyhow` everywhere, `AppError` at the HTTP boundary; no thiserror. | Owner decision. | accepted |
+| COD-06 | Settings at the top level of `config.toml`, not under `[app]`. | Moving them would break every deployed config. | accepted |
+| COD-06 | No `APP__SECTION__KEY` overrides or `*_FILE` secrets. | Not built yet. | planned |
+| SEC-14 | Device tokens are 256-bit secrets stored as SHA-256, not `<prefix>_<id>.<secret>` with argon2. | Not aligned yet. | planned |
+| SEC-10 | No Host check against a `public_url` setting (421). | Not built yet. | planned |
+| SEC-20 | No offline (no-egress) switch for the intel refreshes. | Not built yet. | planned |
+| OPS-04 | No separate `release.yml`; merging to `master` publishes a rolling `latest` prerelease. | Not aligned yet. | planned |
+| OPS-06, OPS-07, OPS-09 | No static musl builds, offline bundles with vendored source, or `install.sh --archive`. | Not built yet. | planned |
+| LAY-01 | No workbench shell: rail, facets, inspector, status bar, container-query tiers. | Not built yet. | planned |
+| INT-01, INT-02 | Confirm dialogs instead of Undo and Trash; no type-to-confirm. | Not built yet. | planned |
+| VIS-11 | Theme is not stored per user or rendered server-side; no compact toggle. | Not built yet. | planned |
+| ANT-07 | Stat tiles on the admin home, login and enrol pages. | Not removed yet. | planned |
+| VIS-18 | Spacing not snapped to the scale. | Not aligned yet. | planned |
