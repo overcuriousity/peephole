@@ -586,11 +586,11 @@ async fn page(_u: SessionUser, State(st): State<Arc<AdminState>>) -> AppResult<H
     let mc = |m: Option<i64>| m.map_or("\u{2014}".to_string(), |m| show(m.max(0) as u64));
     let goods: Vec<GoodRow> = keys
         .iter()
-        .map(|k| {
+        .filter_map(|k| {
             let pts = &by_good[*k];
-            let last = pts.last().expect("a key has points");
+            let last = pts.last()?;
             let moves = change(pts);
-            GoodRow {
+            Some(GoodRow {
                 key: k.to_string(),
                 label: good_label(k),
                 price: mc(last.own_mc),
@@ -618,7 +618,7 @@ async fn page(_u: SessionUser, State(st): State<Arc<AdminState>>) -> AppResult<H
                         .collect::<Vec<_>>(),
                 )
                 .unwrap_or_else(|_| "[]".into()),
-            }
+            })
         })
         .collect();
     let scan_change = by_good

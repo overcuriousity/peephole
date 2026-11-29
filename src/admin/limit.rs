@@ -161,10 +161,16 @@ pub struct Limits {
     warned: AtomicBool,
 }
 
+/// Loopback is always a trusted proxy (checked at compile time).
+const LOOPBACK: [IpNet; 2] = [
+    IpNet::new_assert(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), 8),
+    IpNet::new_assert(std::net::IpAddr::V6(std::net::Ipv6Addr::LOCALHOST), 128),
+];
+
 impl Limits {
     pub fn new(cfg: &crate::config::Config) -> Self {
         let mut trusted = cfg.trusted_proxies.clone();
-        trusted.extend(["127.0.0.0/8", "::1/128"].map(|n| n.parse::<IpNet>().expect("valid")));
+        trusted.extend(LOOPBACK);
         Self {
             public: RateLimiter::new(PUBLIC_PER_MINUTE, PUBLIC_BURST),
             auth: RateLimiter::new(AUTH_PER_MINUTE, AUTH_BURST),
@@ -590,11 +596,11 @@ secure_cookies = false
             .unwrap();
         let cases = [
             ("198.51.100.1", None, 429),
-            ("198.51.100.2", Some("peephole_session=forged".into()), 429),
+            ("198.51.100.2", Some("peephole-session=forged".into()), 429),
             ("198.51.100.3", Some("wa_sid=forged".into()), 429),
             (
                 "198.51.100.4",
-                Some(format!("peephole_session={session}")),
+                Some(format!("peephole-session={session}")),
                 412,
             ),
             ("198.51.100.5", Some(format!("wa_sid={ceremony}")), 429),
@@ -604,7 +610,7 @@ secure_cookies = false
             assert_eq!(r.status(), want, "{cookie:?}");
         }
         // The client's own bucket applies to a session holder all the same.
-        let cookie = format!("peephole_session={session}");
+        let cookie = format!("peephole-session={session}");
         for _ in 1..AUTH_BURST {
             let r = call("198.51.100.4", Some(cookie.clone())).await.unwrap();
             assert_eq!(r.status(), 412);

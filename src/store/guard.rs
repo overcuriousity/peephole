@@ -188,9 +188,8 @@ pub async fn evidence(
 pub fn network(ip: IpAddr) -> IpNet {
     let ip = crate::net::canonical(ip);
     let len = if ip.is_ipv4() { 24 } else { 64 };
-    IpNet::new(ip, len)
-        .expect("prefix length fits the family")
-        .trunc()
+    // 24 and 64 always fit; the fallback is never taken.
+    IpNet::new(ip, len).map_or(IpNet::from(ip), |n| n.trunc())
 }
 
 /// Other IPs of `ip`'s network with a job queued in the last

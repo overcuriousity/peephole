@@ -1472,7 +1472,7 @@ async fn an_enrollment_ends_with_the_session_that_started_it() {
     // Nor does another session finish what one started.
     let jar = Arc::new(reqwest::cookie::Jar::default());
     let url = reqwest::Url::parse(&base).unwrap();
-    let signed_in = |token: String| jar.add_cookie_str(&format!("peephole_session={token}"), &url);
+    let signed_in = |token: String| jar.add_cookie_str(&format!("peephole-session={token}"), &url);
     signed_in(store.create_session().await.unwrap());
     let client = reqwest::Client::builder()
         .cookie_provider(jar.clone())
@@ -1505,7 +1505,7 @@ async fn an_enrollment_ends_with_the_session_that_started_it() {
         resp.headers()
             .get_all(reqwest::header::SET_COOKIE)
             .iter()
-            .all(|c| !c.to_str().unwrap().starts_with("peephole_session=")),
+            .all(|c| !c.to_str().unwrap().starts_with("peephole-session=")),
         "no new session cookie"
     );
     assert_eq!(store.load_credentials().await.unwrap().len(), 2);
@@ -1891,9 +1891,15 @@ async fn assets_and_security_headers() {
         .unwrap();
     assert!(csp.contains("script-src 'self'"));
     assert!(csp.contains("frame-ancestors 'none'"));
+    // Plain http (secure_cookies = false): the Origin survives, no HSTS.
     assert_eq!(
         resp.headers().get("referrer-policy").unwrap(),
-        "no-referrer"
+        "same-origin"
+    );
+    assert!(resp.headers().get("strict-transport-security").is_none());
+    assert_eq!(
+        resp.headers().get("cross-origin-opener-policy").unwrap(),
+        "same-origin"
     );
     assert_eq!(
         resp.headers().get("x-content-type-options").unwrap(),

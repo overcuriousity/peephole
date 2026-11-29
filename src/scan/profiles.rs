@@ -52,18 +52,19 @@ pub const DEVICE_PORTS: &[u16] = &[7547, 8291, 8089, 5555, 37777];
 fn with_ports(base: &str, extra: &[&[u16]]) -> String {
     let mut ports: std::collections::BTreeSet<u16> = base
         .split(',')
-        .flat_map(|r| {
+        .filter_map(|r| {
             let (a, b) = r.split_once('-').unwrap_or((r, r));
-            a.parse::<u16>().unwrap()..=b.parse::<u16>().unwrap()
+            Some(a.parse::<u16>().ok()?..=b.parse::<u16>().ok()?)
         })
+        .flatten()
         .collect();
     ports.extend(extra.iter().flat_map(|e| e.iter().copied()));
     let mut out: Vec<String> = vec![];
     let mut it = ports.into_iter().peekable();
     while let Some(start) = it.next() {
         let mut end = start;
-        while it.peek() == Some(&(end + 1)) {
-            end = it.next().unwrap();
+        while let Some(next) = it.next_if(|&p| Some(p) == end.checked_add(1)) {
+            end = next;
         }
         out.push(if start == end {
             start.to_string()

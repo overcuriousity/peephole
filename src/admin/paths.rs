@@ -144,11 +144,13 @@ async fn index(
         .store
         .new_paths(from.as_deref(), unknown, before, PATHS_LIMIT + 1)
         .await?;
-    let older = (rows.len() as i64 > PATHS_LIMIT).then(|| {
+    let older = if rows.len() as i64 > PATHS_LIMIT {
         rows.truncate(PATHS_LIMIT as usize);
-        let last = rows.last().expect("a full page");
-        format!("{}~{}", last.first_seen, last.hash)
-    });
+        rows.last()
+            .map(|last| format!("{}~{}", last.first_seen, last.hash))
+    } else {
+        None
+    };
     let total = st.store.count_paths(from.as_deref(), unknown).await?;
     let ahead = match before {
         Some(b) => {

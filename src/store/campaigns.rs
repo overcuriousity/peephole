@@ -1724,13 +1724,12 @@ fn compute(input: &Input, p: &Params) -> Output {
         if members.len() < 2 {
             continue;
         }
-        let anchor = *members
-            .iter()
-            .min_by(|&&x, &&y| {
-                let (fx, fy) = (&active[x].0, &active[y].0);
-                (fx.is_none(), fx, x).cmp(&(fy.is_none(), fy, y))
-            })
-            .expect("two or more members");
+        let Some(&anchor) = members.iter().min_by(|&&x, &&y| {
+            let (fx, fy) = (&active[x].0, &active[y].0);
+            (fx.is_none(), fx, x).cmp(&(fy.is_none(), fy, y))
+        }) else {
+            continue;
+        };
         let mut span: Span = (None, None);
         for &m in members {
             widen(&mut span, active[m].0.as_deref(), active[m].1.as_deref());

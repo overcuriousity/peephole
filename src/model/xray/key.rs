@@ -4,6 +4,7 @@
 
 use std::sync::LazyLock;
 
+use super::pieces::regex;
 use data_encoding::{BASE64_NOPAD, HEXLOWER};
 use regex::bytes::Regex;
 use sha2::{Digest, Sha256};
@@ -39,13 +40,12 @@ fn marker(word: &str, tail: &str) -> Regex {
     let dash = "(?:-|%2[Dd])";
     let blank = r"(?:[ \t+]|%20|%09)+";
     let name = "(?:[A-Z0-9]|%[3-5][0-9A-Fa-f])+";
-    Regex::new(&format!(
+    regex(&format!(
         "(?-u){dash}{{0,5}}{word}{blank}(?:{name}{blank}){{0,3}}{private}{blank}{key}{tail}{dash}{{0,5}}",
         word = encoded(word),
         private = encoded("PRIVATE"),
         key = encoded("KEY"),
     ))
-    .expect("static regex")
 }
 
 static BEGIN: LazyLock<Regex> = LazyLock::new(|| marker("BEGIN", ""));

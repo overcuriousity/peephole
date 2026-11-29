@@ -383,8 +383,7 @@ fn statements(sql: &str) -> Vec<String> {
     let mut out: Vec<String> = vec![];
     let mut open_trigger = false;
     for part in code.split(';') {
-        if open_trigger {
-            let last = out.last_mut().expect("a trigger is open");
+        if open_trigger && let Some(last) = out.last_mut() {
             last.push(';');
             last.push_str(part);
             let t = last.trim_end();

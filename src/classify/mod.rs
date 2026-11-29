@@ -207,6 +207,10 @@ impl Classifier {
 
     /// The rules built into this binary ([`rules::BUILTIN`]), compiled once.
     /// Panics if they do not load; unit tests make sure they do.
+    #[expect(
+        clippy::expect_used,
+        reason = "the rules are compiled in; unit tests load them"
+    )]
     pub fn builtin() -> &'static Classifier {
         static BUILTIN: std::sync::OnceLock<Classifier> = std::sync::OnceLock::new();
         BUILTIN.get_or_init(|| {

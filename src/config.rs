@@ -1225,6 +1225,10 @@ impl Config {
 
     /// The `[webauthn]` section. Only call with the web role on:
     /// [`Config::load`] guarantees it is present then.
+    #[expect(
+        clippy::expect_used,
+        reason = "Config::load refuses a web role without [webauthn]"
+    )]
     pub fn webauthn(&self) -> &WebauthnConfig {
         self.webauthn
             .as_ref()

@@ -56,6 +56,10 @@ pub fn parse(text: &str) -> Result<BTreeSet<i64>> {
 }
 
 /// The built-in snapshot's ASNs.
+#[expect(
+    clippy::expect_used,
+    reason = "the snapshot is compiled in; unit tests parse it"
+)]
 pub fn builtin() -> BTreeSet<i64> {
     parse(BUILTIN).expect("built-in X4BNet ASN list")
 }

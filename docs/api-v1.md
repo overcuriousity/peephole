@@ -15,7 +15,7 @@ in step with the routes and the dossier serializer.
 
 Two separate credential kinds live on this listener, and they never mix:
 
-- **Admin session** (WebAuthn passkey or password, `__Host-peephole_session`
+- **Admin session** (WebAuthn passkey or password, `__Host-peephole-session`
   cookie) — gates the HTML pages under `/admin`. It is **not** valid on
   `/api/v1/*`; a request that carries only a cookie gets `401`.
 - **Device token** (`Authorization: Bearer <token>`) — gates `/api/v1/*`

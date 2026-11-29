@@ -219,9 +219,38 @@ pub fn full_router(state: Arc<AdminState>) -> Router {
             state.clone(),
             market_scope,
         ))
-        .layer(axum::middleware::from_fn(security_headers))
+        .layer(axum::extract::DefaultBodyLimit::max(BODY_LIMIT))
+        .layer(axum::middleware::from_fn_with_state(
+            Transport::of(&state.cfg),
+            security_headers,
+        ))
         .with_state(state)
 }
+
+/// Largest request body an admin or API handler reads. The biggest
+/// legitimate ones (a bulk lookup of [`lookup::BULK_MAX`] entries, a page
+/// of bulk-delete ids) stay far below it.
+pub const BODY_LIMIT: usize = 1 << 20;
+
+/// Whether the admin is served over https, from the same setting that
+/// gives the session cookie its `__Host-` prefix (`secure_cookies`).
+#[derive(Clone, Copy)]
+struct Transport {
+    https: bool,
+}
+
+impl Transport {
+    fn of(cfg: &Config) -> Self {
+        Self {
+            https: cfg.webauthn.as_ref().is_none_or(|w| w.secure_cookies),
+        }
+    }
+}
+
+/// The one Content-Security-Policy of every admin response.
+const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self'; \
+    img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; \
+    worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 /// Public-only router used by early tests; same middleware.
 pub fn router(state: Arc<AdminState>) -> Router {
@@ -239,18 +268,16 @@ async fn market_scope(
 }
 
 async fn security_headers(
+    axum::extract::State(transport): axum::extract::State<Transport>,
     req: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
     let method = req.method().clone();
     let path = req.uri().path().to_string();
     // CSRF defence in depth: a mutating request must be same-origin. The
-    // SameSite=Strict session cookie already covers this, but a browser also
-    // sends Sec-Fetch-Site (and/or Origin); reject a cross-site write so XSS
-    // on a sibling vhost behind the same proxy cannot drive admin actions.
-    // A write carrying a session cookie must show one of them (every
-    // current browser sends at least Origin on a POST); one without a
-    // session (the sign-in ceremony, bearer API calls) may send neither.
+    // SameSite=Strict session cookie already covers this; refusing a
+    // cross-site write also stops XSS on a sibling vhost behind the same
+    // proxy from driving admin actions. See [`same_origin`].
     if method_mutates(&method) && !same_origin(req.headers(), carries_session(req.headers())) {
         use axum::response::IntoResponse;
         return (
@@ -276,24 +303,32 @@ async fn security_headers(
     let h = res.headers_mut();
     h.insert(
         axum::http::header::CONTENT_SECURITY_POLICY,
-        axum::http::HeaderValue::from_static(
-            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; \
-             connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-        ),
+        axum::http::HeaderValue::from_static(CSP),
     );
+    // Over plain http a browser would send `Origin: null` on our own form
+    // posts under `no-referrer`; `same-origin` keeps the real Origin.
     h.insert(
         axum::http::header::REFERRER_POLICY,
-        axum::http::HeaderValue::from_static("no-referrer"),
+        axum::http::HeaderValue::from_static(if transport.https {
+            "no-referrer"
+        } else {
+            "same-origin"
+        }),
     );
     h.insert(
         axum::http::header::X_CONTENT_TYPE_OPTIONS,
         axum::http::HeaderValue::from_static("nosniff"),
     );
-    // The admin listener is reached over TLS via nginx; pin that with HSTS.
     h.insert(
-        axum::http::header::STRICT_TRANSPORT_SECURITY,
-        axum::http::HeaderValue::from_static("max-age=31536000; includeSubDomains"),
+        axum::http::HeaderName::from_static("cross-origin-opener-policy"),
+        axum::http::HeaderValue::from_static("same-origin"),
     );
+    if transport.https {
+        h.insert(
+            axum::http::header::STRICT_TRANSPORT_SECURITY,
+            axum::http::HeaderValue::from_static("max-age=31536000; includeSubDomains"),
+        );
+    }
     if sensitive {
         h.insert(
             axum::http::header::CACHE_CONTROL,
@@ -323,7 +358,7 @@ fn carries_session(h: &axum::http::HeaderMap) -> bool {
         .filter_map(|v| v.to_str().ok())
         .flat_map(|v| v.split(';'))
         .filter_map(|c| c.split_once('=').map(|(name, _)| name.trim()))
-        .any(|name| name == "peephole_session" || name == "__Host-peephole_session")
+        .any(|name| name == "peephole-session" || name == "__Host-peephole-session")
 }
 
 fn method_mutates(m: &axum::http::Method) -> bool {
@@ -336,30 +371,34 @@ fn method_mutates(m: &axum::http::Method) -> bool {
     )
 }
 
-/// Whether a mutating request is same-origin, from the browser fetch-metadata
-/// and Origin headers. A request with neither passes only without a session
-/// cookie (`session`): nothing it could do rides on an admin's sign-in. With
-/// one it is refused, so a browser or proxy that strips both headers cannot
-/// carry a cross-site write past this check (MIK-372 S2).
+/// Whether a mutating request is same-origin. A present `Origin` must be
+/// ours (its host:port is the Host header); `Origin: null` counts as absent.
+/// Fetch metadata, when sent, must be `same-origin` or `none`. A request
+/// with neither passes only without a session cookie (`session`): nothing
+/// it could do rides on an admin's sign-in, and a browser or proxy that
+/// strips both headers cannot carry a cross-site write (MIK-372 S2).
 fn same_origin(h: &axum::http::HeaderMap, session: bool) -> bool {
-    if let Some(site) = h.get("sec-fetch-site").and_then(|v| v.to_str().ok()) {
-        // "same-origin"/"none" are safe; "same-site"/"cross-site" are not.
-        return site == "same-origin" || site == "none";
-    }
-    match (
-        h.get(axum::http::header::ORIGIN)
-            .and_then(|v| v.to_str().ok()),
-        h.get(axum::http::header::HOST)
-            .and_then(|v| v.to_str().ok()),
-    ) {
-        // Compare the Origin's host:port to the Host header.
-        (Some(origin), Some(host)) => origin
+    let origin = match h.get(axum::http::header::ORIGIN).map(|v| v.to_str()) {
+        None | Some(Ok("null")) => None,
+        Some(Ok(o)) => Some(o),
+        Some(Err(_)) => return false,
+    };
+    if let Some(origin) = origin {
+        let host = h
+            .get(axum::http::header::HOST)
+            .and_then(|v| v.to_str().ok());
+        let ours = origin
             .split_once("://")
-            .map(|(_, rest)| rest)
-            .is_some_and(|oh| oh.eq_ignore_ascii_case(host)),
-        // No Origin header at all: allowed only where no session is at stake.
-        (None, _) => !session,
-        _ => false,
+            .is_some_and(|(_, oh)| host.is_some_and(|host| oh.eq_ignore_ascii_case(host)));
+        if !ours {
+            return false;
+        }
+    }
+    match h.get("sec-fetch-site").map(|v| v.to_str()) {
+        // "same-site"/"cross-site" are not ours.
+        Some(site) => matches!(site, Ok("same-origin" | "none")),
+        // Plain http: browsers send no fetch metadata, the Origin decides.
+        None => origin.is_some() || !session,
     }
 }
 
@@ -373,7 +412,18 @@ mod tests {
     use super::*;
     use tower::ServiceExt;
 
+    const HTTPS: Transport = Transport { https: true };
+    const HTTP: Transport = Transport { https: false };
+
     async fn headers(path: &str, cookie: Option<&str>) -> axum::http::HeaderMap {
+        headers_over(HTTPS, path, cookie).await
+    }
+
+    async fn headers_over(
+        transport: Transport,
+        path: &str,
+        cookie: Option<&str>,
+    ) -> axum::http::HeaderMap {
         let app = axum::Router::new()
             .route("/", axum::routing::get(|| async { "page" }))
             .route(
@@ -385,7 +435,10 @@ mod tests {
                     )
                 }),
             )
-            .layer(axum::middleware::from_fn(security_headers));
+            .layer(axum::middleware::from_fn_with_state(
+                transport,
+                security_headers,
+            ));
         let mut req = axum::http::Request::get(path);
         if let Some(c) = cookie {
             req = req.header(axum::http::header::COOKIE, c);
@@ -398,10 +451,145 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn every_response_carries_the_manifest_csp_and_isolation_headers() {
+        for transport in [HTTPS, HTTP] {
+            let h = headers_over(transport, "/", None).await;
+            assert_eq!(h[axum::http::header::CONTENT_SECURITY_POLICY], CSP);
+            assert_eq!(h["cross-origin-opener-policy"], "same-origin");
+            assert_eq!(h[axum::http::header::X_CONTENT_TYPE_OPTIONS], "nosniff");
+        }
+        assert!(CSP.starts_with("default-src 'none'; "), "{CSP}");
+        assert!(CSP.contains("base-uri 'none'"), "{CSP}");
+        assert!(!CSP.contains("unsafe"), "{CSP}");
+    }
+
+    #[tokio::test]
+    async fn https_pins_itself_and_sends_no_referrer() {
+        let h = headers_over(HTTPS, "/", None).await;
+        assert_eq!(
+            h[axum::http::header::STRICT_TRANSPORT_SECURITY],
+            "max-age=31536000; includeSubDomains"
+        );
+        assert_eq!(h[axum::http::header::REFERRER_POLICY], "no-referrer");
+    }
+
+    #[tokio::test]
+    async fn plain_http_sends_no_hsts_and_a_same_origin_referrer() {
+        let h = headers_over(HTTP, "/", None).await;
+        assert!(!h.contains_key(axum::http::header::STRICT_TRANSPORT_SECURITY));
+        assert_eq!(h[axum::http::header::REFERRER_POLICY], "same-origin");
+    }
+
+    #[test]
+    fn the_transport_follows_the_secure_cookies_setting() {
+        let mut cfg: Config =
+            toml::from_str("database_path = \"/x\"\ndata_dir = \"/x\"\n").unwrap();
+        assert!(Transport::of(&cfg).https, "no [webauthn]: assume https");
+        cfg.webauthn = Some(crate::config::WebauthnConfig {
+            rp_id: "localhost".into(),
+            origin: "https://localhost".into(),
+            rp_name: "x".into(),
+            secure_cookies: false,
+        });
+        assert!(!Transport::of(&cfg).https);
+    }
+
+    /// Request headers from pairs, always with `Host: localhost`.
+    fn origin_headers(pairs: &[(&'static str, &'static str)]) -> axum::http::HeaderMap {
+        let mut h = axum::http::HeaderMap::new();
+        h.insert(axum::http::header::HOST, "localhost".parse().unwrap());
+        for (k, v) in pairs {
+            h.insert(*k, v.parse().unwrap());
+        }
+        h
+    }
+
+    #[test]
+    fn a_null_origin_with_same_origin_fetch_metadata_is_allowed() {
+        let h = origin_headers(&[("origin", "null"), ("sec-fetch-site", "same-origin")]);
+        assert!(same_origin(&h, true));
+    }
+
+    #[test]
+    fn a_null_origin_without_fetch_metadata_is_refused_with_a_session() {
+        let h = origin_headers(&[("origin", "null")]);
+        assert!(!same_origin(&h, true));
+    }
+
+    #[test]
+    fn a_null_origin_without_fetch_metadata_is_allowed_without_a_session() {
+        let h = origin_headers(&[("origin", "null")]);
+        assert!(same_origin(&h, false));
+    }
+
+    #[test]
+    fn our_origin_over_plain_http_is_allowed_without_fetch_metadata() {
+        let h = origin_headers(&[("origin", "http://localhost")]);
+        assert!(same_origin(&h, true));
+    }
+
+    #[test]
+    fn a_cross_site_origin_is_refused_with_or_without_a_session() {
+        let h = origin_headers(&[("origin", "https://evil.example")]);
+        assert!(!same_origin(&h, true));
+        assert!(!same_origin(&h, false));
+    }
+
+    #[test]
+    fn a_cross_site_origin_is_refused_even_with_same_origin_fetch_metadata() {
+        let h = origin_headers(&[
+            ("origin", "https://evil.example"),
+            ("sec-fetch-site", "same-origin"),
+        ]);
+        assert!(!same_origin(&h, true));
+    }
+
+    #[test]
+    fn our_origin_on_another_port_is_refused() {
+        let h = origin_headers(&[("origin", "http://localhost:8443")]);
+        assert!(!same_origin(&h, true));
+    }
+
+    #[test]
+    fn same_site_or_cross_site_fetch_metadata_is_refused() {
+        for site in ["same-site", "cross-site"] {
+            let h = origin_headers(&[("sec-fetch-site", site)]);
+            assert!(!same_origin(&h, false), "{site}");
+        }
+    }
+
+    #[test]
+    fn neither_header_is_refused_with_a_session_and_allowed_without() {
+        let h = origin_headers(&[]);
+        assert!(!same_origin(&h, true));
+        assert!(same_origin(&h, false));
+    }
+
+    #[tokio::test]
+    async fn a_body_over_one_mebibyte_is_refused() {
+        use crate::admin::scan_buy::tests::state;
+        let (state, cookie, _ip, _d) = state().await;
+        let r = full_router(state)
+            .oneshot(
+                with(
+                    axum::http::Request::post("/admin/lookup/bulk"),
+                    &[("sec-fetch-site", "same-origin")],
+                )
+                .header("cookie", &cookie)
+                .header("content-type", "application/x-www-form-urlencoded")
+                .body(axum::body::Body::from(vec![b'a'; BODY_LIMIT + 1]))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 413);
+    }
+
+    #[tokio::test]
     async fn signed_in_pages_are_never_cached() {
-        let h = headers("/", Some("theme=dark; __Host-peephole_session=x")).await;
+        let h = headers("/", Some("theme=dark; __Host-peephole-session=x")).await;
         assert_eq!(h[axum::http::header::CACHE_CONTROL], "private, no-store");
-        let h = headers("/feed", Some("peephole_session=x")).await;
+        let h = headers("/feed", Some("peephole-session=x")).await;
         assert_eq!(h[axum::http::header::CACHE_CONTROL], "private, no-store");
         // Anonymous visitors keep the handler's caching.
         let h = headers("/feed", None).await;
@@ -414,9 +602,9 @@ mod tests {
     #[tokio::test]
     async fn error_page_nav_follows_the_session_cookie() {
         let body = |cookie: Option<&'static str>| async move {
-            let app = axum::Router::new()
-                .fallback(error::not_found)
-                .layer(axum::middleware::from_fn(security_headers));
+            let app = axum::Router::new().fallback(error::not_found).layer(
+                axum::middleware::from_fn_with_state(HTTPS, security_headers),
+            );
             let mut req = axum::http::Request::get("/nowhere");
             if let Some(c) = cookie {
                 req = req.header(axum::http::header::COOKIE, c);
@@ -431,7 +619,7 @@ mod tests {
                 .unwrap();
             String::from_utf8(b.to_vec()).unwrap()
         };
-        let signed_in = body(Some("__Host-peephole_session=x")).await;
+        let signed_in = body(Some("__Host-peephole-session=x")).await;
         assert!(signed_in.contains("Sign out"), "{signed_in}");
         let anonymous = body(None).await;
         assert!(anonymous.contains("Sign in"), "{anonymous}");
@@ -464,7 +652,8 @@ mod tests {
     }
 
     /// Headers a cross-site or sandboxed page sends with a write. Each is
-    /// refused (MIK-372 T1).
+    /// refused with a session cookie (MIK-372 T1); `Origin: null` counts as
+    /// no Origin, so without a cookie (a bearer call) it is not.
     const FOREIGN: &[&[(&str, &str)]] = &[
         &[("origin", "https://evil.example")],
         // Same host name, other port: another origin.
@@ -607,7 +796,7 @@ mod tests {
             .body(axum::body::Body::from(body.clone()))
             .unwrap()
         };
-        for site in FOREIGN {
+        for site in FOREIGN.iter().filter(|s| **s != [("origin", "null")]) {
             let r = app.clone().oneshot(buy(site)).await.unwrap();
             assert_eq!(r.status(), 403, "{site:?}");
             assert_eq!(jobs_and_spent(&state).await, (0, 0), "{site:?}");

@@ -1159,8 +1159,8 @@ pub async fn note_cluster_intel(
         });
         let due = match store.intel_get(MAXMIND_CLUSTER_SEEN).await? {
             Some(v) => chrono::DateTime::parse_from_rfc3339(&v).map_or(true, |t| {
-                chrono::Utc::now().signed_duration_since(t)
-                    >= chrono::Duration::from_std(CLUSTER_SEEN_EVERY).unwrap()
+                chrono::Duration::from_std(CLUSTER_SEEN_EVERY)
+                    .is_ok_and(|every| chrono::Utc::now().signed_duration_since(t) >= every)
             }),
             None => true,
         };

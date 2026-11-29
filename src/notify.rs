@@ -36,6 +36,10 @@ pub struct Pusher {
 }
 
 impl Pusher {
+    #[expect(
+        clippy::expect_used,
+        reason = "the builder fails only if the TLS backend cannot start"
+    )]
     pub fn new(cfg: NotifyConfig, node: String, admin_origin: Option<&str>) -> Self {
         let client = reqwest::Client::builder()
             .timeout(TIMEOUT)
