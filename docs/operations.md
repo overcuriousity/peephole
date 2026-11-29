@@ -98,6 +98,8 @@ a default stops the install before anything is written:
 Published binaries are built on Ubuntu 22.04 and run on Debian 12 / Ubuntu
 22.04 or newer (glibc ≥ 2.35).
 
+For a machine without internet access: [Airgapped install](AIRGAP.md).
+
 ## In front of the trap
 
 | Answer | Trap listens on | `trusted_proxies` | nginx |
