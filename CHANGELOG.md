@@ -5,6 +5,8 @@ release builds are on the [releases page](https://github.com/overcuriousity/peep
 
 ## [Unreleased]
 
+## [0.24.2] - 2026-11-29
+
 ### Security
 - Dependencies refreshed. The bundled SQLite moves to the patched release
   (libsqlite3-sys 0.40 via sqlx 0.9.1, RUSTSEC-2026-0459); cookie 0.18.3
