@@ -213,3 +213,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+========================================================================
+Fonts: Atkinson Hyperlegible Next, JetBrains Mono
+========================================================================
+
+Used in: assets/fonts/*.woff2 (built into the binary, served to the web UI)
+Licence: SIL Open Font License, Version 1.1, full text with each font's
+copyright line in assets/fonts/OFL-AtkinsonHyperlegibleNext.txt and
+assets/fonts/OFL-JetBrainsMono.txt.
+
+Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors
+(https://github.com/googlefonts/atkinson-hyperlegible-next)
+Copyright 2020 The JetBrains Mono Project Authors
+(https://github.com/JetBrains/JetBrainsMono)
