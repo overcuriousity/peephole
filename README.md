@@ -119,4 +119,6 @@ Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
 
 Third-party fingerprint methods carry their own notices, and JA4H and JA4X
 are under the FoxIO License 1.1 (non-commercial only); the bundled X4BNet
-datacenter ASN list is under MIT: see [NOTICE](NOTICE).
+datacenter ASN list is under MIT: see [NOTICE](NOTICE). The licences of
+the crates, fonts and map data compiled into the binary are in
+[THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).

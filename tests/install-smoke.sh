@@ -179,7 +179,7 @@ grep -q '^advertise = "node.test:7443"' /etc/peephole/config.toml
 
 echo "== re-run is a no-op"
 out="$(bash install.sh)"
-echo "$out" | grep -q "already up to date"
+echo "$out" | grep "already up to date" >/dev/null
 
 echo "== forced upgrade over an install that read its rules from disk: the rules directory and rules_dir stay, the operator is told once; an unedited unit is replaced"
 # What an older installer left: rules (one edited), their manifest, rules_dir.
@@ -201,7 +201,7 @@ grep -q '/etc/peephole/rules is no longer used' /tmp/upgrade.log
 grep -q 'rules_dir in /etc/peephole/config.toml is ignored' /tmp/upgrade.log
 grep -q '^rules_dir = ' /etc/peephole/config.toml
 test ! -e /var/lib/peephole/.installed-rules.sha256
-/usr/local/bin/peephole check-config /etc/peephole/config.toml | grep -q 'rules_dir.*is ignored'
+/usr/local/bin/peephole check-config /etc/peephole/config.toml | grep 'rules_dir.*is ignored' >/dev/null
 grep -q '# upstream unit change' /etc/systemd/system/peephole.service
 test ! -e /etc/systemd/system/peephole.service.new
 grep -q 'systemctl restart peephole' /tmp/systemctl.log
@@ -518,7 +518,7 @@ if grep -q 'wiz "pass\|longenough' /etc/peephole/config.toml /tmp/wizard-passwor
     echo "the password was written out"; exit 1
 fi
 # shellcheck disable=SC2016  # the dollar signs are literal
-sqlite3 /var/lib/peephole/peephole.db "SELECT value FROM intel_meta WHERE key='admin_password_hash'" | grep -q '^\$argon2id\$'
+sqlite3 /var/lib/peephole/peephole.db "SELECT value FROM intel_meta WHERE key='admin_password_hash'" | grep '^\$argon2id\$' >/dev/null
 [ "$(sqlite3 /var/lib/peephole/peephole.db "SELECT value FROM intel_meta WHERE key='admin_login_method'")" = both ]
 test ! -e /etc/nginx/sites-available/peephole
 
@@ -536,7 +536,7 @@ PEEPHOLE_FRONT=remote PEEPHOLE_ADMIN_PASSWORD="$pw" bash install.sh > /tmp/passw
     || { cat /tmp/password.log; exit 1; }
 if grep -q 'pa"ss' /etc/peephole/config.toml /tmp/password.log; then echo "the password was written out"; exit 1; fi
 # shellcheck disable=SC2016  # the dollar signs are literal
-sqlite3 /var/lib/peephole/peephole.db "SELECT value FROM intel_meta WHERE key='admin_password_hash'" | grep -q '^\$argon2id\$'
+sqlite3 /var/lib/peephole/peephole.db "SELECT value FROM intel_meta WHERE key='admin_password_hash'" | grep '^\$argon2id\$' >/dev/null
 [ "$(sqlite3 /var/lib/peephole/peephole.db "SELECT value FROM intel_meta WHERE key='admin_login_method'")" = both ]
 grep -q 'Sign-in: both' /tmp/password.log
 grep -q 'sign in at https://peephole.test/login with your password' /tmp/password.log
