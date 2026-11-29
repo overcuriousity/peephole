@@ -261,28 +261,27 @@ pub fn country_name(alpha2: &str) -> &str {
     }
 }
 
-/// Regional-indicator pair, or empty when the code is not two ASCII letters.
-pub fn flag(alpha2: &str) -> String {
+/// The upper-case alpha-2 code, shown in mono beside or instead of the
+/// name; empty when the input is not two ASCII letters.
+pub fn code(alpha2: &str) -> String {
     let b = alpha2.as_bytes();
     if b.len() != 2 || !b.iter().all(|c| c.is_ascii_alphabetic()) {
         return String::new();
     }
-    b.iter()
-        .map(|c| char::from_u32(0x1F1E6 + (c.to_ascii_uppercase() - b'A') as u32).unwrap())
-        .collect()
+    alpha2.to_ascii_uppercase()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn known_unknown_and_flag() {
+    fn known_unknown_and_code() {
         assert_eq!(country_name("DE"), "Germany");
         assert_eq!(country_name("us"), "United States");
         assert_eq!(country_name("ZZ"), "ZZ");
         assert_eq!(country_name("??"), "??");
-        assert_eq!(flag("DE"), "🇩🇪");
-        assert_eq!(flag("??"), "");
+        assert_eq!(code("de"), "DE");
+        assert_eq!(code("??"), "");
         assert!(TABLE.len() >= 240);
         assert!(TABLE.windows(2).all(|w| w[0].0 < w[1].0), "table sorted");
     }

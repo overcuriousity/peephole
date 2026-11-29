@@ -160,7 +160,7 @@
       </div>
       <ol class="rank-list" id="map-rank">
         {% for n in stats.top_countries.iter().take(10) %}
-        <li data-country="{{ n.name }}"><a href="/ips?country={{ n.name }}"><span class="flag">{{ crate::admin::countries::flag(n.name.as_str()) }}</span><span class="rank-name">{{ crate::admin::countries::country_name(n.name.as_str()) }}</span><span class="num">{{ crate::admin::views::thousands(n.count) }}</span></a></li>
+        <li data-country="{{ n.name }}"><a href="/ips?country={{ n.name }}"><span class="cc">{{ crate::admin::countries::code(n.name.as_str()) }}</span><span class="rank-name">{{ crate::admin::countries::country_name(n.name.as_str()) }}</span><span class="num">{{ crate::admin::views::thousands(n.count) }}</span></a></li>
         {% endfor %}
       </ol>
     </div>
@@ -175,7 +175,7 @@
           <span class="wanted-rank num">{{ loop.index }}</span>
           <span class="wanted-main">
             <a class="mono" href="/ip/{{ t.ip }}">{{ t.ip }}</a>{% if t.is_tor %} <span class="badge badge-tor">tor</span>{% endif %}
-            <span class="wanted-sub">{% if let Some(c) = t.country %}{{ crate::admin::countries::flag(c) }} {{ crate::admin::countries::country_name(c) }}{% else %}country unknown{% endif %}</span>
+            <span class="wanted-sub">{% if let Some(c) = t.country %}<span class="cc">{{ crate::admin::countries::code(c) }}</span> {{ crate::admin::countries::country_name(c) }}{% else %}country unknown{% endif %}</span>
             {% let v = t.count %}{% let max = ip_max %}{% include "_bar.html" %}
           </span>
           <span class="wanted-count num">{{ crate::admin::views::thousands(t.count) }}</span>
@@ -220,7 +220,7 @@
       {% for r in recent %}
         <tr data-sev="{{ r.severity }}">
           <td class="ts">{{ crate::admin::views::minute(r.ts) }}</td>
-          <td class="ip"><a href="/ip/{{ r.ip }}">{{ r.ip }}</a>{% if let Some(c) = r.country %} <span class="flag" title="{{ crate::admin::countries::country_name(c) }}">{{ crate::admin::countries::flag(c) }}</span>{% endif %}</td>
+          <td class="ip"><a href="/ip/{{ r.ip }}">{{ r.ip }}</a>{% if let Some(c) = r.country %} <span class="cc" title="{{ crate::admin::countries::country_name(c) }}">{{ crate::admin::countries::code(c) }}</span>{% endif %}</td>
           <td class="mono">{{ r.method }}</td>
           <td class="path">{{ crate::admin::views::public_path(r.path) }}</td>
           <td class="sev">{% let sev = r.severity %}{% include "_severity.html" %}</td>

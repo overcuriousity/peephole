@@ -864,11 +864,7 @@ pub(crate) fn intel_facts(provider: &str, data: &serde_json::Value, admin: bool)
                 if let Some(c) = v.as_str() {
                     out.push(fact(
                         "Country",
-                        format!(
-                            "{} {} ({c})",
-                            countries::flag(c),
-                            countries::country_name(c)
-                        ),
+                        format!("{} ({c})", countries::country_name(c)),
                         false,
                     ));
                 }
