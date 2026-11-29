@@ -1,11 +1,11 @@
 {% extends "layout.html" %}
-{% block title %}peephole — admin login{% endblock %}
+{% block title %}peephole — sign in{% endblock %}
 {% block content %}
 <div class="card auth-card" data-webauthn="login">
   <img src="/assets/logo.svg?v={{ chrome.stamp }}" alt="">
-  <h1>Admin login</h1>
+  <h1>Sign in</h1>
   {% if let Some(e) = error %}<div class="banner banner-warning">{{ e }}</div>{% endif %}
-  {% if passkey %}<button class="btn btn-primary btn-block" type="button" data-go>Authenticate with security key</button>{% endif %}
+  {% if passkey %}<button class="btn btn-primary btn-block" type="button" data-go>Sign in with security key</button>{% endif %}
   {% if password %}
   <form method="post" action="/login/password" class="stack">
     <input type="text" name="username" value="admin" autocomplete="username" hidden>

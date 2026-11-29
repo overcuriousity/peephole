@@ -432,10 +432,10 @@ mod tests {
             String::from_utf8(b.to_vec()).unwrap()
         };
         let signed_in = body(Some("__Host-peephole_session=x")).await;
-        assert!(signed_in.contains("Log out"), "{signed_in}");
+        assert!(signed_in.contains("Sign out"), "{signed_in}");
         let anonymous = body(None).await;
-        assert!(anonymous.contains("Admin login"), "{anonymous}");
-        assert!(!anonymous.contains("Log out"));
+        assert!(anonymous.contains("Sign in"), "{anonymous}");
+        assert!(!anonymous.contains("Sign out"));
     }
 
     /// What a refused write must leave as is: scan jobs and spent quotes.

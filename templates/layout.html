@@ -7,8 +7,6 @@
   <script src="/assets/js/theme.js?v={{ chrome.stamp }}"></script>
   <title>{% block title %}peephole{% endblock %}</title>
   <link rel="icon" href="/assets/logo.svg?v={{ chrome.stamp }}" type="image/svg+xml">
-  <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0b10" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="/assets/app.css?v={{ chrome.stamp }}">
   <script src="/assets/js/app.js?v={{ chrome.stamp }}" defer></script>
   {% block head %}{% endblock %}
@@ -25,11 +23,11 @@
     </nav>
     <div class="topbar-actions">
       {% if chrome.authed %}<form class="topbar-search" method="get" action="/admin/search" role="search"><input class="mono" name="q" placeholder="IP, domain, AS…, hash, /path" aria-label="Search: an IP, domain, network, AS number, request id, path or fingerprint" size="18" required></form>{% endif %}
-      <button class="btn btn-ghost btn-sm" type="button" data-theme-toggle aria-label="Toggle theme"><span data-theme-label>Auto</span></button>
+      <button class="btn-icon theme-toggle" type="button" data-theme-toggle title="Switch to light theme" aria-label="Switch to light theme"><svg class="icon ti-system" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><svg class="icon ti-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="icon ti-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       {% if chrome.authed %}
-        <form method="post" action="/logout"><button class="btn btn-ghost btn-sm" type="submit">Log out</button></form>
+        <form method="post" action="/logout"><button class="btn btn-sm" type="submit">Sign out</button></form>
       {% else %}
-        <a class="btn btn-ghost btn-sm" href="/login">Admin login</a>
+        <a class="topbar-link" href="/login">Sign in</a>
       {% endif %}
     </div>
   </div>

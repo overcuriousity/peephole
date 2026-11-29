@@ -26,7 +26,7 @@
       <h2 class="lookup-ip">{{ r.ip }}{{ c::copy(r.ip.as_str(), "IP address", false) }}</h2>
       {% if let Some(t) = r.target %}{% include "_ip_meta.html" %}{% else %}<p class="meta muted">Not recorded here: not in the dataset.</p>{% endif %}
     </div>
-    {% if r.target.is_some() %}<a class="btn btn-sm" href="/ip/{{ r.ip }}">in the dataset →</a>{% endif %}
+    {% if r.target.is_some() %}<a href="/ip/{{ r.ip }}">in the dataset →</a>{% endif %}
   </div>
   {% let signals = r.signals() %}{% include "_signals.html" %}
   <div class="intel-grid">
@@ -55,7 +55,7 @@
 <section class="card"{% if loop.first %} id="ask-more"{% endif %}>
   <div class="card-head"><h2>Ask for more</h2>{% if let Some(b) = offer.balance %}<span class="muted">balance <b>{{ b }}</b></span>{% endif %}</div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Provider</th><th>Node</th><th class="num">Price (credits)</th><th></th></tr></thead>
+    <thead><tr><th>Provider</th><th>Node</th><th class="num">Price (credits)</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>{% for q in offer.paid %}<tr><td>{{ q.label }}</td><td>{{ q.node }}</td><td class="num">{{ q.price }}</td><td><form method="post" action="/admin/lookup"><input type="hidden" name="ip" value="{{ r.ip }}"><input type="hidden" name="ask" value="{{ q.provider }}"><button class="btn btn-sm" type="submit" data-busy="Asking…" data-quote="/admin/lookup/quote" data-quote-title="Ask {{ q.label }} about {{ r.ip }}">Ask</button></form></td></tr>{% endfor %}</tbody>
   </table></div>
   <form method="post" action="/admin/lookup"><input type="hidden" name="ip" value="{{ r.ip }}"><input type="hidden" name="ask" value="*"><button class="btn btn-sm" type="submit" data-busy="Asking…" data-quote="/admin/lookup/quote" data-quote-title="Ask every provider about {{ r.ip }}">Ask all</button></form>

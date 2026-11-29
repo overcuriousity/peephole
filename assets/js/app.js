@@ -1,24 +1,27 @@
 (function () {
   "use strict";
-  // Theme toggle: system → light → dark → system.
+  // Theme toggle: system → light → dark → system. The icon shows the
+  // current theme, the tooltip names the next one.
   var btn = document.querySelector("[data-theme-toggle]");
   if (btn) {
-    var label = btn.querySelector("[data-theme-label]");
+    var nextOf = function (t) { return t === "auto" ? "light" : t === "light" ? "dark" : "auto"; };
     var render = function () {
       var t = document.documentElement.getAttribute("data-theme") || "auto";
-      var name = t === "auto" ? "Auto" : t === "dark" ? "Dark" : "Light";
-      if (label) label.textContent = name;
-      btn.setAttribute("aria-label", "Theme: " + name + " (change)");
-      // The browser chrome follows a forced theme too.
-      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-        if (!m.hasAttribute("data-media")) m.setAttribute("data-media", m.getAttribute("media") || "");
-        var light = m.getAttribute("data-media").indexOf("light") >= 0;
-        m.setAttribute("media", t === "auto" ? m.getAttribute("data-media") : (t === "light") === light ? "all" : "not all");
-      });
+      var next = nextOf(t);
+      var label = "Switch to " + (next === "auto" ? "system" : next) + " theme";
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+      // The browser chrome follows the theme: --theme-color from the tokens.
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
+      meta.content = getComputedStyle(document.documentElement).getPropertyValue("--theme-color").trim();
     };
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener) mq.addEventListener("change", render);
+    }
     btn.addEventListener("click", function () {
-      var cur = document.documentElement.getAttribute("data-theme") || "auto";
-      var next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
+      var next = nextOf(document.documentElement.getAttribute("data-theme") || "auto");
       if (next === "auto") document.documentElement.removeAttribute("data-theme");
       else document.documentElement.setAttribute("data-theme", next);
       try { if (next === "auto") localStorage.removeItem("peephole.theme"); else localStorage.setItem("peephole.theme", next); } catch (e) {}
@@ -271,7 +274,6 @@
     var rBody = rt.querySelector("tbody"), rMax = 50;
     var rSet = function (state, label) { if (rLive) { rLive.setAttribute("data-state", state); if (rLabel) rLabel.textContent = label; } };
     var resc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-    var flag = function (cc) { return cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(0x1f1e6 + cc.charCodeAt(0) - 65, 0x1f1e6 + cc.charCodeAt(1) - 65) : ""; };
     var names = null;
     try { names = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) {}
     var region = function (cc) { try { return (names && names.of(cc)) || cc; } catch (e) { return cc; } };
@@ -282,7 +284,7 @@
         (r.owasp || []).map(function (o) { return '<span class="badge badge-owasp">' + resc(o) + "</span>"; }).join("") +
         (r.new_shape ? '<span class="badge badge-new" title="path shape first seen in the last 24 h">new</span>' : "") +
         (r.wave ? '<span class="badge badge-wave" title="path shape formed an exploit wave">wave</span>' : "");
-      tr.innerHTML = '<td class="ts">' + resc(r.ts) + '</td><td class="ip"><a href="/ip/' + resc(r.ip) + '">' + resc(r.ip) + "</a>" + (r.country ? ' <span class="flag" title="' + resc(region(r.country)) + '">' + flag(r.country) + "</span>" : "") +
+      tr.innerHTML = '<td class="ts">' + resc(r.ts) + '</td><td class="ip"><a href="/ip/' + resc(r.ip) + '">' + resc(r.ip) + "</a>" + (r.country && /^[A-Z]{2}$/.test(r.country) ? ' <span class="cc" title="' + resc(region(r.country)) + '">' + r.country + "</span>" : "") +
         '</td><td class="mono">' + resc(r.method) + '</td><td class="path"><a href="/admin/requests/' + resc(r.id) + '">' + resc(r.path) + "</a></td>" +
         '<td><span class="sev sev-' + sev + '" title="severity ' + sev + '">' + sev + '</span></td><td><span class="chips">' + chips + "</span></td>";
       return tr;
