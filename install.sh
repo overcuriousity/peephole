@@ -790,7 +790,7 @@ trap 'rm -rf "$tmpdir"' EXIT
 
 # --retry-all-errors needs curl 7.71; older ones refuse the option.
 retry_all=()
-if curl --help all 2>/dev/null | grep -q -- --retry-all-errors; then retry_all=(--retry-all-errors); fi
+if curl --help all 2>/dev/null | grep -- --retry-all-errors >/dev/null; then retry_all=(--retry-all-errors); fi
 fetch() { curl -fsSL --retry 5 --retry-delay 3 ${retry_all[@]+"${retry_all[@]}"} "$1" -o "$2"; }
 
 download() {
@@ -906,7 +906,7 @@ if [ "$upgrade" -ne 1 ]; then
     PUBLIC_ADDR=""
     for a in $if_addrs; do public_ipv4 "$a" && { PUBLIC_ADDR="$a"; break; }; done
     DETECTED_OWN=""
-    if [ -n "$md_addr" ] && ! printf '%s\n' "$if_addrs" | grep -qxF "$md_addr"; then
+    if [ -n "$md_addr" ] && ! printf '%s\n' "$if_addrs" | grep -xF "$md_addr" >/dev/null; then
         DETECTED_OWN="$md_addr"
         PUBLIC_ADDR="${PUBLIC_ADDR:-$md_addr}"
     fi
@@ -1710,7 +1710,7 @@ if grep -q '^advertise' "$CONFIG_FILE"; then
     cluster_port="$(sed -n '/^\[cluster\]/,/^\[/s/^listen *= *"[^"]*:\([0-9]*\)".*/\1/p' "$CONFIG_FILE")"
 fi
 ufw_active=0
-if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then ufw_active=1; fi
+if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep '^Status: active' >/dev/null; then ufw_active=1; fi
 if [ "$NGINX_DONE" = 1 ]; then
     echo "  - nginx is configured: ${NGINX_SITE} (generated from ${CONFIG_DIR}/nginx.example.conf)."
     if [ -n "$admin_listen" ]; then
