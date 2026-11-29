@@ -3,7 +3,7 @@
 <div class="events-wrap">
 {% if intel > 0 %}<label class="events-intel"><input type="checkbox" class="events-intel-toggle"> show {{ intel }} intel lookup{% if intel != 1 %}s{% endif %}</label>{% endif %}
 <div class="table-wrap wide"><table class="events">
-  <thead><tr><th>Time (UTC)</th>{% if t.ip_column() %}<th>IP</th>{% endif %}<th>What</th><th>Path or detail</th><th>Sev</th>{% if t.labels %}<th>Labels</th>{% endif %}{% if adm %}<th>Node</th><th></th>{% endif %}</tr></thead>
+  <thead><tr><th>Time (UTC)</th>{% if t.ip_column() %}<th>IP</th>{% endif %}<th>What</th><th>Path or detail</th><th>Sev</th>{% if t.labels %}<th>Labels</th>{% endif %}{% if adm %}<th>Node</th><th class="col-actions"><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
   <tbody>
   {% for ev in t.events.items %}
     <tr data-kind="{{ ev.k }}"{% if let Some(s) = ev.severity %} data-sev="{{ s }}"{% endif %}>
@@ -22,7 +22,7 @@
       {% endif %}
       {% if adm %}
       <td class="muted">{{ ev.node.as_deref().unwrap_or("") }}</td>
-      <td class="nowrap">{% if ev.is_request() %}{% let r = ev %}{% include "_canary_marks.html" %}{% endif %}{% if let Some(h) = ev.href() %}<a class="btn btn-sm btn-ghost" href="{{ h }}">{% if ev.is_request() %}inspect{% else %}details{% endif %}</a>{% endif %}</td>
+      <td class="nowrap">{% if ev.is_request() %}{% let r = ev %}{% include "_canary_marks.html" %}{% endif %}{% if let Some(h) = ev.href() %}<a href="{{ h }}">{% if ev.is_request() %}inspect{% else %}details{% endif %}</a>{% endif %}</td>
       {% endif %}
     </tr>
   {% endfor %}

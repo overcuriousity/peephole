@@ -46,7 +46,7 @@
       {% for r in recent %}
         <tr data-sev="{{ r.severity }}">
           <td class="ts">{{ r.ts }}</td>
-          <td class="ip"><a href="/ip/{{ r.ip }}">{{ r.ip }}</a>{% if let Some(c) = r.country %} <span class="flag" title="{{ crate::admin::countries::country_name(c) }}">{{ crate::admin::countries::flag(c) }}</span>{% endif %}</td>
+          <td class="ip"><a href="/ip/{{ r.ip }}">{{ r.ip }}</a>{% if let Some(c) = r.country %} <span class="cc" title="{{ crate::admin::countries::country_name(c) }}">{{ crate::admin::countries::code(c) }}</span>{% endif %}</td>
           <td class="mono">{{ r.method }}</td>
           <td class="path"><a href="/admin/requests/{{ r.id }}">{{ r.path }}</a></td>
           <td>{% let sev = r.severity %}{% include "_severity.html" %}</td>

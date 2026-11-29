@@ -51,15 +51,15 @@
   {% if decoys %}<p><b>Decoys</b> · MCP sessions {{ adm.decoys.0 }} · tool calls {{ adm.decoys.1 }} · LLM calls {{ adm.decoys.2 }} · <a href="/requests?ip={{ t.ov.ip.ip|urlencode }}&amp;answer=decoy">the decoy requests →</a></p>{% endif %}
   {% let (ups, more_ups) = adm.uploads_shown() %}{% if !ups.is_empty() %}
   <h3>Uploads</h3>
-  <div class="table-wrap"><table class="table"><thead><tr><th>Time (UTC)</th><th>SHA-256</th><th class="num">Size</th><th>Kind</th><th>Type</th><th></th></tr></thead><tbody>
-  {% for u in ups %}<tr><td class="mono">{{ u.ts }}</td><td class="mono"><a href="{{ crate::admin::views::pivot_href("sha256", u.hash().as_str()) }}" title="{{ u.hash() }}">{{ u.hash()[..12] }}</a></td><td class="num">{{ crate::admin::views::thousands(u.size) }}</td><td class="mono">{{ u.kind }}</td><td class="mono">{{ u.sniffed_type }}</td><td><a class="btn btn-sm btn-ghost" href="/admin/traps/uploads/{{ u.uid|urlencode }}">upload</a></td></tr>{% endfor %}
+  <div class="table-wrap"><table class="table"><thead><tr><th>Time (UTC)</th><th>SHA-256</th><th class="num">Size</th><th>Kind</th><th>Type</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+  {% for u in ups %}<tr><td class="mono">{{ u.ts }}</td><td class="mono"><a href="{{ crate::admin::views::pivot_href("sha256", u.hash().as_str()) }}" title="{{ u.hash() }}">{{ u.hash()[..12] }}</a></td><td class="num">{{ crate::admin::views::thousands(u.size) }}</td><td class="mono">{{ u.kind }}</td><td class="mono">{{ u.sniffed_type }}</td><td><a href="/admin/traps/uploads/{{ u.uid|urlencode }}">upload</a></td></tr>{% endfor %}
   </tbody></table></div>
   {% if more_ups %}<p><a href="/admin/traps/uploads?ip={{ t.ov.ip.ip|urlencode }}">All its uploads →</a></p>{% endif %}
   {% endif %}
   {% let (cmds, more_cmds) = adm.webshell_shown() %}{% if !cmds.is_empty() %}
   <h3>Webshell commands</h3>
-  <div class="table-wrap"><table class="table"><thead><tr><th>Time (UTC)</th><th>Verb</th><th></th></tr></thead><tbody>
-  {% for w in cmds %}<tr><td class="mono">{{ w.ts }}</td><td class="mono"><a href="{{ crate::admin::views::pivot_href("cmd", w.command.trim()) }}" title="{{ w.command }}">{{ w.verb() }}</a></td><td><a class="btn btn-sm btn-ghost" href="/admin/requests/{{ w.request_id }}">inspect</a></td></tr>{% endfor %}
+  <div class="table-wrap"><table class="table"><thead><tr><th>Time (UTC)</th><th>Verb</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+  {% for w in cmds %}<tr><td class="mono">{{ w.ts }}</td><td class="mono"><a href="{{ crate::admin::views::pivot_href("cmd", w.command.trim()) }}" title="{{ w.command }}">{{ w.verb() }}</a></td><td><a href="/admin/requests/{{ w.request_id }}">inspect</a></td></tr>{% endfor %}
   </tbody></table></div>
   {% if more_cmds %}<p><a href="/requests?ip={{ t.ov.ip.ip|urlencode }}&amp;answer=webshell">All its webshell requests →</a></p>{% endif %}
   {% endif %}

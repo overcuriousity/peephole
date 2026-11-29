@@ -3,7 +3,7 @@
 {% block content %}
 {% let nav = crate::admin::views::Nav::new("system", "keys") %}{% include "_admin_nav.html" %}
 <div class="page-head"><div><h1>Security keys</h1><p class="muted">Keep at least two.</p></div>
-  <a class="btn btn-primary" href="/enroll">Enroll another key</a></div>
+  <a href="/enroll">Enroll another key</a></div>
 {% if let Some(n) = notice %}<div class="banner banner-success">{{ n }}</div>{% endif %}
 {% if let Some(e) = error %}<div class="banner banner-warning">{{ e }}</div>{% endif %}
 <section class="card">
@@ -25,13 +25,13 @@
   </div>
 </section>
 <div class="table-wrap"><table>
-  <thead><tr><th>Credential</th><th>Label</th><th>Created</th><th></th></tr></thead>
+  <thead><tr><th>Credential</th><th>Label</th><th>Created</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>
   {% for k in keys %}
     <tr><td class="mono">{{ k.short }}…</td><td>{{ k.label }}</td><td class="ts">{{ k.created }}</td>
         <td>{% if can_delete %}
           <button class="btn btn-sm btn-danger" type="button" data-confirm="dlg-key-{{ loop.index }}">Remove</button>
-          <dialog id="dlg-key-{{ loop.index }}"><h3>Remove key "{{ k.label }}"?</h3><p class="muted">It will no longer be able to log in.</p>
+          <dialog id="dlg-key-{{ loop.index }}"><h3>Remove key "{{ k.label }}"?</h3><p class="muted">It will no longer be able to sign in.</p>
             <form method="post" action="/admin/keys/delete" class="actions"><input type="hidden" name="cred_id" value="{{ k.id }}">
               <button class="btn" type="button" data-close>Cancel</button><button class="btn btn-danger" type="submit">Remove</button></form></dialog>
         {% else %}<span class="muted" title="the last key cannot be removed">last key</span>{% endif %}</td></tr>

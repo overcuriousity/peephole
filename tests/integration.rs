@@ -1877,7 +1877,7 @@ async fn assets_and_security_headers() {
     assert_eq!(js.status(), 200);
     assert!(js.text().await.unwrap().contains("data-link-graph"));
 
-    let resp = reqwest::get(format!("{base}/assets/fonts/inter-400.woff2"))
+    let resp = reqwest::get(format!("{base}/assets/fonts/atkinson-next-400.woff2"))
         .await
         .unwrap();
     assert_eq!(resp.headers().get("content-type").unwrap(), "font/woff2");

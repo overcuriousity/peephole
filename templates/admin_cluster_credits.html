@@ -90,7 +90,7 @@
 </div>
 <section class="card"><div class="card-head"><h2>Cluster</h2></div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Member</th><th class="num">Credits</th><th class="num">Earned, 7 days</th><th class="num">Spent, 7 days</th><th class="num">Pool (7 days)</th><th class="num">Sales (7 days)</th><th class="num" title="Hours up today, as the members report; 12 earn the day's pool share">Up today</th><th></th></tr></thead>
+    <thead><tr><th>Member</th><th class="num">Credits</th><th class="num">Earned, 7 days</th><th class="num">Spent, 7 days</th><th class="num">Pool (7 days)</th><th class="num">Sales (7 days)</th><th class="num" title="Hours up today, as the members report; 12 earn the day's pool share">Up today</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead>
     <tbody>{% for m in members %}<tr>
       <td><a href="/admin/network/members/{{ m.key }}"><b>{{ m.name }}</b></a></td>
       <td class="num">{{ m.balance }}</td><td class="num">{{ m.earned }}</td><td class="num">{{ m.spent }}</td><td class="num">{{ m.pool }}</td><td class="num">{{ m.sales }}</td>

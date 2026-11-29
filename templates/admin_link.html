@@ -44,7 +44,7 @@
 {% if !urls.is_empty() %}
 <section class="card">
   <div class="card-head"><h2>URLs</h2><span class="muted">{{ urls.len() }}</span></div>
-  <div class="table-wrap"><table class="table"><thead><tr><th>URL (defanged)</th><th class="num">Sources</th><th>Last seen</th><th></th></tr></thead><tbody>
+  <div class="table-wrap"><table class="table"><thead><tr><th>URL (defanged)</th><th class="num">Sources</th><th>Last seen</th><th class="col-actions"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
   {% for u in urls %}<tr><td class="mono break">{{ u.shown }}</td><td class="num">{{ u.sources }}</td><td class="ts">{{ crate::admin::views::when(Some(u.last_seen.as_str())) }}</td><td><button class="btn btn-sm" type="button" data-copy-value="{{ u.raw }}" title="Copies the address as it was sent. Open it only in a sandbox.">Copy for sandbox</button></td></tr>{% endfor %}
   </tbody></table></div>
 </section>

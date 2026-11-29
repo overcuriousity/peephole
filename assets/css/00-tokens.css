@@ -1,24 +1,26 @@
-/* Tokens: fonts, type scale, geometry, both themes. Sorted first so every
-   later layer can rely on them. Structure follows engram; palette is
-   peephole's own: near-black with the logo's bloodshot red as brand hue and
-   a cool cyan as the interactive accent. */
+/* Tokens: fonts, type scale, geometry, motion and both themes. Sorted first
+   so every later layer can rely on them. The manifest colours, charts and
+   scales follow overcuriousity-dev-manifest (oc-kit 00-tokens.css); the
+   severity, label-family, map-ramp and brand tokens are peephole's own,
+   checked by tests/contrast.rs. */
 
-@font-face { font-family: Inter; font-weight: 400; font-display: swap;
-  src: url("/assets/fonts/inter-400.woff2") format("woff2"); }
-@font-face { font-family: Inter; font-weight: 500; font-display: swap;
-  src: url("/assets/fonts/inter-500.woff2") format("woff2"); }
-@font-face { font-family: Inter; font-weight: 600; font-display: swap;
-  src: url("/assets/fonts/inter-600.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/atkinson-next-400.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 500; font-display: swap;
+  src: url("/assets/fonts/atkinson-next-500.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 600; font-display: swap;
+  src: url("/assets/fonts/atkinson-next-600.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap;
   src: url("/assets/fonts/jetbrains-mono-400.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap;
   src: url("/assets/fonts/jetbrains-mono-500.woff2") format("woff2"); }
 
 :root {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  color-scheme: light;
+  --font-ui: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --text-xs: 0.75rem;
+  --text-xs: max(0.75rem, 12px);
   --text-sm: 0.8125rem;
   --text-base: 0.875rem;
   --text-md: 0.9375rem;
@@ -26,180 +28,247 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.5rem;
+  --measure: 68ch;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
 
   --radius-sm: 3px;
   --radius-md: 6px;
-  --radius-lg: 10px;
+
+  --motion-fast: 120ms;
+  --motion-panel: 170ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --z-sticky: 10;
+  --z-rail: 20;
+  --z-popover: 30;
+  --z-sheet: 40;
+  --z-dialog: 50;
+  --z-notice: 60;
 
   --shell-max: 80rem;
-
-  /* Light: warm paper, ink, teal-blue accent, the logo's red as brand. */
-  --color-bg-base: #f6f5f0;
-  --color-bg-surface: #efede6;
+  --color-bg-base: #f8f6f1;
+  --color-bg-surface: #f2f0ea;
   --color-bg-elevated: #ffffff;
-  --color-bg-hover: #e8e5dc;
-  --color-bg-active: #ddd9cd;
-
-  --color-fg-primary: #1f2024;
-  --color-fg-secondary: #4f5159;
-  --color-fg-muted: #66686f;
-
-  --color-border: #d9d5c9;
-  --color-border-strong: #c3beaf;
-  --color-border-subtle: #e6e3da;
-  /* Nested panels (provider cards inside a card) and the card lift. */
+  --color-bg-hover: #ece9e2;
+  --color-bg-active: #e2ded3;
   --color-bg-inset: #fbfaf7;
-  --shadow-card: 0 1px 2px rgba(31, 32, 36, 0.05);
-
-  --color-accent: #1f6f8b;
-  --color-accent-dim: rgba(31, 111, 139, 0.10);
-  --color-accent-muted: rgba(31, 111, 139, 0.30);
+  --color-fg-primary: #2d2d2d;
+  --color-fg-secondary: #5a5a5a;
+  --color-fg-muted: #6c6c65;
+  --color-border: #ddd8cc;
+  --color-border-strong: #c9c3b4;
+  --color-border-subtle: #eae7de;
+  --color-border-control: #8a8478;
+  --color-accent: #386889;
   --color-accent-fg: #ffffff;
-
+  --color-danger: #b3382c;
+  --color-warning: #845b16;
+  --color-success: #2b7048;
   --color-brand: #b30000;
-  --color-brand-dim: rgba(179, 0, 0, 0.10);
-
-  --color-danger: #b3382c;  --color-danger-dim: rgba(179, 56, 44, 0.10);
-  --color-warning: #845b16; --color-warning-dim: rgba(132, 91, 22, 0.10);
-  --color-success: #2b7048; --color-success-dim: rgba(43, 112, 72, 0.10);
-
-  /* Severity 0..4: grey → amber → orange → red → violet. Text-safe on base. */
-  --sev-0: #63656c; --sev-0-dim: rgba(99, 101, 108, 0.14);
-  --sev-1: #7f6100; --sev-1-dim: rgba(127, 97, 0, 0.14);
-  --sev-2: #b04a00; --sev-2-dim: rgba(176, 74, 0, 0.14);
-  --sev-3: #b31c1c; --sev-3-dim: rgba(179, 28, 28, 0.14);
-  --sev-4: #7a1fa2; --sev-4-dim: rgba(122, 31, 162, 0.14);
+  --alpha-dim: 10%;
+  --alpha-muted: 25%;
+  --chart-cat-1: #2a78d6;
+  --chart-cat-2: #1baf7a;
+  --chart-cat-3: #eda100;
+  --chart-cat-4: #008300;
+  --chart-cat-5: #4a3aa7;
+  --chart-cat-6: #e34948;
+  --chart-cat-7: #e87ba4;
+  --chart-cat-8: #eb6834;
+  --chart-seq-1: #cde2fb;
+  --chart-seq-2: #6da7ec;
+  --chart-seq-3: #256abf;
+  --chart-seq-4: #0d366b;
+  --chart-div-neg: #1f5fa8;
+  --chart-div-mid: #f2f0ec;
+  --chart-div-pos: #c1521d;
+  --theme-color: #f8f6f1;
+  /* Severity 0..4 as text: grey, amber, orange, red, violet. */
+  --sev-0: #63656c;
+  --sev-1: #7a5c00;
+  --sev-2: #a84700;
+  --sev-3: #b31c1c;
+  --sev-4: #7a1fa2;
   /* Severity as chart fills: neutral grey for 0, then a heat ramp whose
-     lightness falls monotonically 1 → 4 (validated as an ordinal ramp;
-     multi-hue by design, as semantic heat). Text keeps the --sev-N inks. */
-  --sev-0-fill: #c4c1b6; --sev-1-fill: #d99a0b; --sev-2-fill: #d9661c;
-  --sev-3-fill: #bd2f30; --sev-4-fill: #6a2090;
+     lightness falls monotonically 1 to 4. */
+  --sev-0-fill: #c4c1b6;
+  --sev-1-fill: #d99a0b;
+  --sev-2-fill: #d9661c;
+  --sev-3-fill: #bd2f30;
+  --sev-4-fill: #6a2090;
+  /* Label families: recon blue, exposure green, injection red, impact
+     violet, interaction orange, bot grey. */
+  --cat-recon: #2a55b8;
+  --cat-exposure: #1f6e3f;
+  --cat-inject: #b31c1c;
+  --cat-impact: #7a1fa2;
+  --cat-interact: #a84700;
+  --cat-bot: #63656c;
+  /* The map and OWASP ramp: accent steps over the elevated surface. */
+  --ramp-step-1: 22%;
+  --ramp-step-2: 40%;
+  --ramp-step-3: 60%;
+  --ramp-0: #ece9e2;
+  --ramp-3-fg: #2d2d2d;
 
-  /* Label families: recon blue, exposure green, injection red, impact violet, interaction
-     orange, bot grey. Post-exploitation is a solid badge (no tokens). */
-  --cat-recon: #1d4ed8;    --cat-recon-dim: rgba(29, 78, 216, 0.12);
-  --cat-exposure: #0f7a3d; --cat-exposure-dim: rgba(15, 122, 61, 0.12);
-  --cat-inject: #b31c1c;   --cat-inject-dim: rgba(179, 28, 28, 0.12);
-  --cat-impact: #7a1fa2;   --cat-impact-dim: rgba(122, 31, 162, 0.12);
-  --cat-interact: #b04a00; --cat-interact-dim: rgba(176, 74, 0, 0.12);
-  --cat-bot: #63656c;      --cat-bot-dim: rgba(99, 101, 108, 0.14);
+  /* Derived: tints follow the theme's alpha steps. */
+  --color-accent-dim: color-mix(in srgb, var(--color-accent) var(--alpha-dim), transparent);
+  --color-accent-muted: color-mix(in srgb, var(--color-accent) var(--alpha-muted), transparent);
+  --color-danger-dim: color-mix(in srgb, var(--color-danger) var(--alpha-dim), transparent);
+  --color-warning-dim: color-mix(in srgb, var(--color-warning) var(--alpha-dim), transparent);
+  --color-success-dim: color-mix(in srgb, var(--color-success) var(--alpha-dim), transparent);
+  --color-brand-dim: color-mix(in srgb, var(--color-brand) var(--alpha-dim), transparent);
+  --color-link-underline: color-mix(in srgb, currentColor 35%, transparent);
+  --color-scrim: color-mix(in srgb, var(--color-fg-primary) 30%, transparent);
+  --sev-0-dim: color-mix(in srgb, var(--sev-0) var(--alpha-dim), transparent);
+  --sev-1-dim: color-mix(in srgb, var(--sev-1) var(--alpha-dim), transparent);
+  --sev-2-dim: color-mix(in srgb, var(--sev-2) var(--alpha-dim), transparent);
+  --sev-3-dim: color-mix(in srgb, var(--sev-3) var(--alpha-dim), transparent);
+  --sev-4-dim: color-mix(in srgb, var(--sev-4) var(--alpha-dim), transparent);
+  --cat-recon-dim: color-mix(in srgb, var(--cat-recon) var(--alpha-dim), transparent);
+  --cat-exposure-dim: color-mix(in srgb, var(--cat-exposure) var(--alpha-dim), transparent);
+  --cat-inject-dim: color-mix(in srgb, var(--cat-inject) var(--alpha-dim), transparent);
+  --cat-impact-dim: color-mix(in srgb, var(--cat-impact) var(--alpha-dim), transparent);
+  --cat-interact-dim: color-mix(in srgb, var(--cat-interact) var(--alpha-dim), transparent);
+  --cat-bot-dim: color-mix(in srgb, var(--cat-bot) var(--alpha-dim), transparent);
+  --ramp-1: color-mix(in srgb, var(--color-accent) var(--ramp-step-1), var(--color-bg-elevated));
+  --ramp-2: color-mix(in srgb, var(--color-accent) var(--ramp-step-2), var(--color-bg-elevated));
+  --ramp-3: color-mix(in srgb, var(--color-accent) var(--ramp-step-3), var(--color-bg-elevated));
+  --ramp-4: var(--color-accent);
 
-  /* Sequential ramp for the map (accent-based, not severity). */
-  --ramp-0: var(--color-bg-hover);
-  --ramp-1: rgba(31, 111, 139, 0.25);
-  --ramp-2: rgba(31, 111, 139, 0.45);
-  --ramp-3: rgba(31, 111, 139, 0.70);
-  --ramp-4: #1f6f8b;
-  /* Text on the ramp's step 3 (white fails there in light). */
-  --ramp-3-fg: #1f2024;
-
-  --grid-texture: none;
-  color-scheme: light;
+  --shadow-float: 0 4px 16px color-mix(in srgb, var(--color-fg-primary) 14%, transparent);
+  --focus-ring: 1.5px solid var(--color-accent);
+  --focus-offset: 2px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg-base: #0a0b10;
-    --color-bg-surface: #10121a;
-    --color-bg-elevated: #171a24;
-    --color-bg-hover: #1f2330;
-    --color-bg-active: #282d3c;
-
-    --color-fg-primary: #e4e6ee;
-    --color-fg-secondary: #a0a4b8;
-    --color-fg-muted: #8a8ea6;
-
-    --color-border: #262b40;
-    --color-border-strong: #353b54;
-    --color-border-subtle: #212536;
-    --color-bg-inset: #12141d;
-    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 3px rgba(0, 0, 0, 0.35);
-
-    --color-accent: #4fd1e0;
-    --color-accent-dim: rgba(79, 209, 224, 0.14);
-    --color-accent-muted: rgba(79, 209, 224, 0.35);
-    --color-accent-fg: #0a0b10;
-
-    --color-brand: #ff3b3b;
-    --color-brand-dim: rgba(255, 59, 59, 0.14);
-
-    --color-danger: #ff6b6b;  --color-danger-dim: rgba(255, 107, 107, 0.15);
-    --color-warning: #f0b344; --color-warning-dim: rgba(240, 179, 68, 0.15);
-    --color-success: #5fd39a; --color-success-dim: rgba(95, 211, 154, 0.15);
-
-    --sev-0: #9a9eb2; --sev-0-dim: rgba(154, 158, 178, 0.16);
-    --sev-1: #f0c34a; --sev-1-dim: rgba(240, 195, 74, 0.16);
-    --sev-2: #ff9440; --sev-2-dim: rgba(255, 148, 64, 0.16);
-    --sev-3: #ff5c5c; --sev-3-dim: rgba(255, 92, 92, 0.16);
-    --sev-4: #d17dff; --sev-4-dim: rgba(209, 125, 255, 0.16);
-    --sev-0-fill: #3a3f52; --sev-1-fill: #73561a; --sev-2-fill: #c2531f;
-    --sev-3-fill: #ee5d5d; --sev-4-fill: #e9a7ff;
-
-    --cat-recon: #7aa2ff;    --cat-recon-dim: rgba(122, 162, 255, 0.15);
-    --cat-exposure: #4ade80; --cat-exposure-dim: rgba(74, 222, 128, 0.15);
-    --cat-inject: #ff5c5c;   --cat-inject-dim: rgba(255, 92, 92, 0.15);
-    --cat-impact: #d17dff;   --cat-impact-dim: rgba(209, 125, 255, 0.15);
-    --cat-interact: #ff9440; --cat-interact-dim: rgba(255, 148, 64, 0.15);
-    --cat-bot: #9a9eb2;      --cat-bot-dim: rgba(154, 158, 178, 0.16);
-
-    --ramp-0: #1a1e2b;
-    --ramp-1: rgba(79, 209, 224, 0.22);
-    --ramp-2: rgba(79, 209, 224, 0.42);
-    --ramp-3: rgba(79, 209, 224, 0.68);
-    --ramp-4: #4fd1e0;
-    --ramp-3-fg: #0a0b10;
-
-    --grid-texture:
-      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 32px),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 32px);
     color-scheme: dark;
+    --color-bg-base: #0e1015;
+    --color-bg-surface: #14171d;
+    --color-bg-elevated: #1b1e26;
+    --color-bg-hover: #262a34;
+    --color-bg-active: #2d3140;
+    --color-bg-inset: #111319;
+    --color-fg-primary: #e2e4ec;
+    --color-fg-secondary: #9599b0;
+    --color-fg-muted: #8185a3;
+    --color-border: #232636;
+    --color-border-strong: #2e3244;
+    --color-border-subtle: #191c26;
+    --color-border-control: #6a6f87;
+    --color-accent: #5aa8b0;
+    --color-accent-fg: #0e1015;
+    --color-danger: #e77676;
+    --color-warning: #e8a839;
+    --color-success: #4caf7d;
+    --color-brand: #ee746b;
+    --alpha-dim: 15%;
+    --alpha-muted: 35%;
+    --chart-cat-1: #3987e5;
+    --chart-cat-2: #199e70;
+    --chart-cat-3: #c98500;
+    --chart-cat-4: #008300;
+    --chart-cat-5: #9085e9;
+    --chart-cat-6: #e66767;
+    --chart-cat-7: #d55181;
+    --chart-cat-8: #d95926;
+    --chart-seq-1: #184f95;
+    --chart-seq-2: #256abf;
+    --chart-seq-3: #5598e7;
+    --chart-seq-4: #cde2fb;
+    --chart-div-neg: #5598e7;
+    --chart-div-mid: #3a3a38;
+    --chart-div-pos: #e8834a;
+    --theme-color: #0e1015;
+    --sev-0: #9599b0;
+    --sev-1: #dcb54c;
+    --sev-2: #e8904a;
+    --sev-3: #e77676;
+    --sev-4: #c58ae6;
+    --sev-0-fill: #3a3f52;
+    --sev-1-fill: #73561a;
+    --sev-2-fill: #c2531f;
+    --sev-3-fill: #e06060;
+    --sev-4-fill: #dca4f5;
+    --cat-recon: #84a6ea;
+    --cat-exposure: #5cb887;
+    --cat-inject: #e77676;
+    --cat-impact: #c58ae6;
+    --cat-interact: #e8904a;
+    --cat-bot: #9599b0;
+    --ramp-step-1: 22%;
+    --ramp-step-2: 45%;
+    --ramp-step-3: 75%;
+    --ramp-0: #232733;
+    --ramp-3-fg: #0e1015;
   }
 }
 
 :root[data-theme="dark"] {
-  --color-bg-base: #0a0b10;
-  --color-bg-surface: #10121a;
-  --color-bg-elevated: #171a24;
-  --color-bg-hover: #1f2330;
-  --color-bg-active: #282d3c;
-  --color-fg-primary: #e4e6ee;
-  --color-fg-secondary: #a0a4b8;
-  --color-fg-muted: #8a8ea6;
-  --color-border: #262b40;
-  --color-border-strong: #353b54;
-  --color-border-subtle: #212536;
-  --color-bg-inset: #12141d;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 3px rgba(0, 0, 0, 0.35);
-  --color-accent: #4fd1e0;
-  --color-accent-dim: rgba(79, 209, 224, 0.14);
-  --color-accent-muted: rgba(79, 209, 224, 0.35);
-  --color-accent-fg: #0a0b10;
-  --color-brand: #ff3b3b;
-  --color-brand-dim: rgba(255, 59, 59, 0.14);
-  --color-danger: #ff6b6b;  --color-danger-dim: rgba(255, 107, 107, 0.15);
-  --color-warning: #f0b344; --color-warning-dim: rgba(240, 179, 68, 0.15);
-  --color-success: #5fd39a; --color-success-dim: rgba(95, 211, 154, 0.15);
-  --sev-0: #9a9eb2; --sev-0-dim: rgba(154, 158, 178, 0.16);
-  --sev-1: #f0c34a; --sev-1-dim: rgba(240, 195, 74, 0.16);
-  --sev-2: #ff9440; --sev-2-dim: rgba(255, 148, 64, 0.16);
-  --sev-3: #ff5c5c; --sev-3-dim: rgba(255, 92, 92, 0.16);
-  --sev-4: #d17dff; --sev-4-dim: rgba(209, 125, 255, 0.16);
-  --sev-0-fill: #3a3f52; --sev-1-fill: #73561a; --sev-2-fill: #c2531f;
-  --sev-3-fill: #ee5d5d; --sev-4-fill: #e9a7ff;
-  --cat-recon: #7aa2ff;    --cat-recon-dim: rgba(122, 162, 255, 0.15);
-  --cat-exposure: #4ade80; --cat-exposure-dim: rgba(74, 222, 128, 0.15);
-  --cat-inject: #ff5c5c;   --cat-inject-dim: rgba(255, 92, 92, 0.15);
-  --cat-impact: #d17dff;   --cat-impact-dim: rgba(209, 125, 255, 0.15);
-  --cat-interact: #ff9440; --cat-interact-dim: rgba(255, 148, 64, 0.15);
-  --cat-bot: #9a9eb2;      --cat-bot-dim: rgba(154, 158, 178, 0.16);
-  --ramp-0: #1a1e2b;
-  --ramp-1: rgba(79, 209, 224, 0.22);
-  --ramp-2: rgba(79, 209, 224, 0.42);
-  --ramp-3: rgba(79, 209, 224, 0.68);
-  --ramp-4: #4fd1e0;
-  --ramp-3-fg: #0a0b10;
-  --grid-texture:
-    repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 32px);
   color-scheme: dark;
+  --color-bg-base: #0e1015;
+  --color-bg-surface: #14171d;
+  --color-bg-elevated: #1b1e26;
+  --color-bg-hover: #262a34;
+  --color-bg-active: #2d3140;
+  --color-bg-inset: #111319;
+  --color-fg-primary: #e2e4ec;
+  --color-fg-secondary: #9599b0;
+  --color-fg-muted: #8185a3;
+  --color-border: #232636;
+  --color-border-strong: #2e3244;
+  --color-border-subtle: #191c26;
+  --color-border-control: #6a6f87;
+  --color-accent: #5aa8b0;
+  --color-accent-fg: #0e1015;
+  --color-danger: #e77676;
+  --color-warning: #e8a839;
+  --color-success: #4caf7d;
+  --color-brand: #ee746b;
+  --alpha-dim: 15%;
+  --alpha-muted: 35%;
+  --chart-cat-1: #3987e5;
+  --chart-cat-2: #199e70;
+  --chart-cat-3: #c98500;
+  --chart-cat-4: #008300;
+  --chart-cat-5: #9085e9;
+  --chart-cat-6: #e66767;
+  --chart-cat-7: #d55181;
+  --chart-cat-8: #d95926;
+  --chart-seq-1: #184f95;
+  --chart-seq-2: #256abf;
+  --chart-seq-3: #5598e7;
+  --chart-seq-4: #cde2fb;
+  --chart-div-neg: #5598e7;
+  --chart-div-mid: #3a3a38;
+  --chart-div-pos: #e8834a;
+  --theme-color: #0e1015;
+  --sev-0: #9599b0;
+  --sev-1: #dcb54c;
+  --sev-2: #e8904a;
+  --sev-3: #e77676;
+  --sev-4: #c58ae6;
+  --sev-0-fill: #3a3f52;
+  --sev-1-fill: #73561a;
+  --sev-2-fill: #c2531f;
+  --sev-3-fill: #e06060;
+  --sev-4-fill: #dca4f5;
+  --cat-recon: #84a6ea;
+  --cat-exposure: #5cb887;
+  --cat-inject: #e77676;
+  --cat-impact: #c58ae6;
+  --cat-interact: #e8904a;
+  --cat-bot: #9599b0;
+  --ramp-step-1: 22%;
+  --ramp-step-2: 45%;
+  --ramp-step-3: 75%;
+  --ramp-0: #232733;
+  --ramp-3-fg: #0e1015;
 }
