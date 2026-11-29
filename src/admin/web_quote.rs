@@ -41,9 +41,7 @@ impl FromRequestParts<Arc<AdminState>> for WebBuyer {
         state: &Arc<AdminState>,
     ) -> Result<Self, Self::Rejection> {
         SessionUser::from_request_parts(parts, state).await?;
-        let jar = CookieJar::from_request_parts(parts, state)
-            .await
-            .map_err(|e| e.into_response())?;
+        let Ok(jar) = CookieJar::from_request_parts(parts, state).await;
         Ok(WebBuyer(buyer(
             &session_token(state, &jar).unwrap_or_default(),
         )))

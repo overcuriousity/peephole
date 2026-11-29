@@ -5,6 +5,13 @@ release builds are on the [releases page](https://github.com/overcuriousity/peep
 
 ## [Unreleased]
 
+### Security
+- Dependencies refreshed. The bundled SQLite moves to the patched release
+  (libsqlite3-sys 0.40 via sqlx 0.9.1, RUSTSEC-2026-0459); cookie 0.18.3
+  (RUSTSEC-2026-0594), url 2.5.9 (RUSTSEC-2026-0592), arrow/parquet 60.2
+  (RUSTSEC-2026-0595) and rustix 1.1.6 (RUSTSEC-2026-0486) pick up their
+  fixes too.
+
 ## [0.24.1] - 2026-11-03
 
 ### Fixed

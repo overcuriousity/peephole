@@ -23,9 +23,7 @@ impl FromRequestParts<Arc<AdminState>> for SessionUser {
         parts: &mut Parts,
         state: &Arc<AdminState>,
     ) -> Result<Self, Self::Rejection> {
-        let jar = CookieJar::from_request_parts(parts, state)
-            .await
-            .map_err(|e| e.into_response())?;
+        let Ok(jar) = CookieJar::from_request_parts(parts, state).await;
         if session_valid(state, &jar).await {
             Ok(SessionUser)
         } else {
