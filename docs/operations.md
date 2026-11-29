@@ -276,8 +276,8 @@ A versioned release is immutable; install one with the installer from the same
 tag:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/overcuriousity/peephole/v0.1.1/install.sh | \
-  sudo PEEPHOLE_VERSION=v0.1.1 bash
+curl -fsSL https://raw.githubusercontent.com/overcuriousity/peephole/v2026.11.0/install.sh | \
+  sudo PEEPHOLE_VERSION=v2026.11.0 bash
 ```
 
 ## Day to day
@@ -702,7 +702,9 @@ binaries attested and published to the rolling
 [`latest` prerelease](https://github.com/overcuriousity/peephole/releases/tag/latest),
 whose files are replaced in place. Pushing a tag `v<version>` publishes an
 immutable release the same way; the tag must equal the `version` in
-`Cargo.toml` (`v0.1.0` for `0.1.0`), which CI checks. Verify a download with
+`Cargo.toml` and the newest release heading in `CHANGELOG.md`
+(`v2026.11.0` for `version = "2026.11.0"` and `## [2026.11.0] - <date>`),
+which CI checks. Verify a download with
 `gh attestation verify <tarball> --repo overcuriousity/peephole`.
 
 ### Dependencies

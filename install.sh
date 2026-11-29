@@ -2,10 +2,10 @@
 # peephole installer / upgrader (Debian/Ubuntu, x86_64 or aarch64):
 #   curl -fsSL https://raw.githubusercontent.com/overcuriousity/peephole/master/install.sh | sudo bash
 # A pinned release, with the installer from the same tag:
-#   curl -fsSL https://raw.githubusercontent.com/overcuriousity/peephole/v0.1.1/install.sh | sudo PEEPHOLE_VERSION=v0.1.1 bash
+#   curl -fsSL https://raw.githubusercontent.com/overcuriousity/peephole/v2026.11.0/install.sh | sudo PEEPHOLE_VERSION=v2026.11.0 bash
 #
 # Re-running upgrades an existing installation. Environment overrides:
-#   PEEPHOLE_VERSION   release tag to install (e.g. v0.1.0); default: the rolling "latest" build of master
+#   PEEPHOLE_VERSION   release tag to install (e.g. v2026.11.0); default: the rolling "latest" build of master
 #   PEEPHOLE_VERIFY=1|0  1: require a verified GitHub build provenance attestation (needs the gh CLI);
 #                      0: skip it; unset: verify when gh is installed, warn if that fails or gh is missing
 #   MAXMIND_ACCOUNT_ID, MAXMIND_LICENSE_KEY, PEEPHOLE_TRUSTED_PROXIES  (first install)
@@ -583,7 +583,7 @@ if [ "${PEEPHOLE_ALLOW_NO_SYSTEMD:-0}" != "1" ] && [ "$(cat /proc/1/comm 2>/dev/
 fi
 [ -n "$ARCH" ] || die "builds are published for x86_64 and aarch64 only; build from source on $(uname -m) (see docs/operations.md)"
 if [ "$RELEASE" != latest ] && ! [[ "$RELEASE" =~ ^v[0-9]+(\.[0-9]+)*(-[0-9A-Za-z.]+)?$ ]]; then
-    die "PEEPHOLE_VERSION must be a release tag such as v0.1.0 (got '${RELEASE}')"
+    die "PEEPHOLE_VERSION must be a release tag such as v2026.11.0 (got '${RELEASE}')"
 fi
 
 # Questions are read from the terminal, or from the file PEEPHOLE_TTY names

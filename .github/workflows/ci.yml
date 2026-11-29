@@ -202,13 +202,20 @@ jobs:
           toolchain: stable
 
       # A versioned release is named after its tag, and the tag must be the
-      # version in Cargo.toml (v0.1.0 for version = "0.1.0").
-      - name: Build name (tag must match Cargo.toml)
+      # version in Cargo.toml and the newest dated heading in CHANGELOG.md
+      # (v2026.11.0 for version = "2026.11.0" and "## [2026.11.0] - <date>").
+      - name: Build name (tag must match Cargo.toml and CHANGELOG.md)
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             want="v$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)"
             if [ "$GITHUB_REF_NAME" != "$want" ]; then
               echo "::error::tag $GITHUB_REF_NAME does not match the Cargo.toml version ($want)"
+              exit 1
+            fi
+            # [Unreleased] has no date, so the first match is the newest release.
+            logged="v$(sed -n -E 's/^## \[([^]]+)\] - [0-9]{4}-[0-9]{2}-[0-9]{2}.*$/\1/p' CHANGELOG.md | head -1)"
+            if [ "$GITHUB_REF_NAME" != "$logged" ]; then
+              echo "::error::tag $GITHUB_REF_NAME does not match the newest CHANGELOG.md heading ($logged)"
               exit 1
             fi
             echo "BUILD=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
