@@ -103,6 +103,32 @@ jobs:
       - name: cargo deny check
         run: ./cargo-deny check ${{ matrix.checks }}
 
+  # THIRD-PARTY-LICENSES is what about.hbs makes of the current Cargo.lock.
+  # After a dependency change: cargo about generate about.hbs -o THIRD-PARTY-LICENSES
+  licenses:
+    name: THIRD-PARTY-LICENSES up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The pinned release binary, checksum-verified.
+      - name: Install cargo-about
+        run: |
+          v=0.9.3
+          a="cargo-about-$v-x86_64-unknown-linux-musl"
+          curl -fsSL "https://github.com/EmbarkStudios/cargo-about/releases/download/$v/$a.tar.gz" -o about.tgz
+          echo "3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4  about.tgz" | sha256sum -c -
+          tar -xzf about.tgz "$a/cargo-about"
+          mv "$a/cargo-about" "$HOME/.cargo/bin/cargo-about"
+      - name: Regenerate and compare
+        run: |
+          cargo about generate --locked about.hbs -o THIRD-PARTY-LICENSES
+          git diff --exit-code -- THIRD-PARTY-LICENSES || {
+            echo "::error::THIRD-PARTY-LICENSES is stale: run cargo about generate about.hbs -o THIRD-PARTY-LICENSES"
+            exit 1
+          }
+
   msrv:
     name: MSRV (rust-version in Cargo.toml)
     runs-on: ubuntu-latest
@@ -198,7 +224,7 @@ jobs:
   publish-latest:
     name: publish the rolling "latest" prerelease
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [test, deny, msrv, build, installer]
+    needs: [test, deny, licenses, msrv, build, installer]
     runs-on: ubuntu-latest
     permissions:
       contents: write # release files and the tag
@@ -259,7 +285,7 @@ jobs:
   publish-release:
     name: publish the versioned release
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [test, deny, msrv, build, installer]
+    needs: [test, deny, licenses, msrv, build, installer]
     runs-on: ubuntu-latest
     permissions:
       contents: write
