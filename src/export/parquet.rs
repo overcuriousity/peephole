@@ -151,10 +151,10 @@ fn batch(schema: SchemaRef, rows: &[ExportRow]) -> Result<RecordBatch> {
         let st = headers.values();
         for (n, v) in &r.headers {
             st.field_builder::<StringBuilder>(0)
-                .expect("name builder")
+                .ok_or_else(|| anyhow::anyhow!("parquet: header name builder"))?
                 .append_value(n);
             st.field_builder::<StringBuilder>(1)
-                .expect("value builder")
+                .ok_or_else(|| anyhow::anyhow!("parquet: header value builder"))?
                 .append_value(v);
             st.append(true);
         }

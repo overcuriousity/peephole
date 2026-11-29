@@ -224,7 +224,8 @@ pub fn collapse(ips: &[IpAddr], spared: impl Fn(&IpNet) -> bool) -> Vec<String> 
     let mut nets: BTreeMap<IpNet, Vec<IpAddr>> = BTreeMap::new();
     for ip in ips {
         let len = if ip.is_ipv4() { 24 } else { 64 };
-        let net = IpNet::new(*ip, len).expect("valid prefix length").trunc();
+        // 24 and 64 are always valid lengths; the fallback is never taken.
+        let net = IpNet::new(*ip, len).map_or(IpNet::from(*ip), |n| n.trunc());
         nets.entry(net).or_default().push(*ip);
     }
     let mut out = Vec::with_capacity(ips.len());

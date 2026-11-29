@@ -78,8 +78,7 @@ impl Period {
             Self::Week => 7,
         };
         (self.start(now) + CDuration::days(days))
-            .and_hms_opt(0, 0, 0)
-            .unwrap()
+            .and_time(chrono::NaiveTime::MIN)
             .and_utc()
     }
 
@@ -136,6 +135,10 @@ enum Answer {
 }
 
 impl<S: Service> ApiProvider<S> {
+    #[expect(
+        clippy::expect_used,
+        reason = "the builder fails only if the TLS backend cannot start"
+    )]
     pub fn new(svc: S, store: Store, limits: Vec<Limit>, refresh_after_days: f64) -> Self {
         let client = reqwest::Client::builder()
             .timeout(TIMEOUT)

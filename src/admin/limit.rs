@@ -161,10 +161,16 @@ pub struct Limits {
     warned: AtomicBool,
 }
 
+/// Loopback is always a trusted proxy (checked at compile time).
+const LOOPBACK: [IpNet; 2] = [
+    IpNet::new_assert(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), 8),
+    IpNet::new_assert(std::net::IpAddr::V6(std::net::Ipv6Addr::LOCALHOST), 128),
+];
+
 impl Limits {
     pub fn new(cfg: &crate::config::Config) -> Self {
         let mut trusted = cfg.trusted_proxies.clone();
-        trusted.extend(["127.0.0.0/8", "::1/128"].map(|n| n.parse::<IpNet>().expect("valid")));
+        trusted.extend(LOOPBACK);
         Self {
             public: RateLimiter::new(PUBLIC_PER_MINUTE, PUBLIC_BURST),
             auth: RateLimiter::new(AUTH_PER_MINUTE, AUTH_BURST),

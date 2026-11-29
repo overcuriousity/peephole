@@ -984,16 +984,17 @@ impl Store {
         .await?;
         let mut week: Vec<super::stats::Bucket> = Vec::new();
         for (h, sev, n) in rows {
-            if week.last().map(|b| b.ts != h).unwrap_or(true) {
+            if week.last().is_none_or(|b| b.ts != h) {
                 week.push(super::stats::Bucket {
                     ts: h,
                     count: 0,
                     by_severity: [0; 5],
                 });
             }
-            let b = week.last_mut().expect("pushed above");
-            b.count += n;
-            b.by_severity[sev.clamp(0, 4) as usize] += n;
+            if let Some(b) = week.last_mut() {
+                b.count += n;
+                b.by_severity[sev.clamp(0, 4) as usize] += n;
+            }
         }
         let calendar = sqlx::query_as::<_, CalendarDay>(sqlx::AssertSqlSafe(format!(
             "SELECT date(ts) AS day, COUNT(*) AS count, MAX(severity) AS max_severity
@@ -1013,9 +1014,9 @@ impl Store {
         .await?;
         let (net, net_count, neighbours) = match ip.ip.parse::<IpAddr>() {
             Ok(addr) => {
+                // 24 and 48 always fit; the fallback is never taken.
                 let n = IpNet::new(addr, if addr.is_ipv4() { 24 } else { 48 })
-                    .map(|n| n.trunc())
-                    .expect("valid prefix length");
+                    .map_or(IpNet::from(addr), |n| n.trunc());
                 let (lo, hi) = super::net_key_range(&n);
                 let v6 = if addr.is_ipv6() {
                     " AND instr(ip, ':') > 0"

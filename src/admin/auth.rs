@@ -157,6 +157,12 @@ fn clear_ceremony(cfg: &crate::config::Config, jar: CookieJar) -> CookieJar {
     jar.remove(removal(cfg, ceremony_cookie_name(cfg)))
 }
 
+/// A WebAuthn state that did not serialise: logged, answered 500.
+fn state_unsaved(e: &serde_json::Error) -> Response {
+    tracing::warn!(error = %e, "serialising webauthn state failed");
+    (StatusCode::INTERNAL_SERVER_ERROR, "internal error").into_response()
+}
+
 /// Refusal when too many ceremonies are open (anonymous clients start them).
 fn busy() -> Response {
     (
@@ -273,7 +279,10 @@ async fn enroll_start(
             // The ceremony state (challenge + exclude list) lives server-side.
             // The client only receives a random id, so it cannot substitute a
             // challenge or credential it controls.
-            let state_json = serde_json::to_string(&Enrollment { reg: state_reg, by }).unwrap();
+            let state_json = match serde_json::to_string(&Enrollment { reg: state_reg, by }) {
+                Ok(j) => j,
+                Err(e) => return state_unsaved(&e),
+            };
             let sid = match state
                 .store
                 .put_webauthn_state(kind, &state_json, Some(&label))
@@ -349,7 +358,10 @@ async fn enroll_finish(
     };
     match wa.finish_passkey_registration(&body.credential, &reg_state) {
         Ok(passkey) => {
-            let json = serde_json::to_string(&passkey).unwrap();
+            let json = match serde_json::to_string(&passkey) {
+                Ok(j) => j,
+                Err(e) => return state_unsaved(&e),
+            };
             let (cred, label) = (passkey.cred_id(), label.as_deref());
             // The key is stored only if what authorised the start still does,
             // checked in the same transaction. The setup token is used up
@@ -455,7 +467,10 @@ async fn login_start(State(state): State<Arc<AdminState>>, jar: CookieJar) -> Re
         Ok((rcr, auth_state)) => {
             // Server-side state: the allowed-credential list and challenge stay
             // here, so a client cannot present a key and challenge it controls.
-            let state_json = serde_json::to_string(&auth_state).unwrap();
+            let state_json = match serde_json::to_string(&auth_state) {
+                Ok(j) => j,
+                Err(e) => return state_unsaved(&e),
+            };
             let sid = match state
                 .store
                 .put_webauthn_state("auth", &state_json, None)

@@ -43,6 +43,10 @@ pub struct Bootstrap {
 
 impl Bootstrap {
     /// The files shipped in the binary.
+    #[expect(
+        clippy::expect_used,
+        reason = "the bootstrap files are compiled in; unit tests parse them"
+    )]
     pub fn builtin() -> Self {
         Self::parse(
             include_str!("rdap/ipv4.json"),
@@ -219,6 +223,10 @@ impl Rdap {
         Self::with_shared(Arc::new(RwLock::new(bootstrap)))
     }
 
+    #[expect(
+        clippy::expect_used,
+        reason = "the builder fails only if the TLS backend cannot start"
+    )]
     pub fn with_shared(bootstrap: SharedRdap) -> Self {
         Self {
             bootstrap,

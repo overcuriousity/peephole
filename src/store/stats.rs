@@ -847,16 +847,17 @@ impl Store {
         let mut timeline: Vec<Bucket> = Vec::new();
         for (h, sev, n) in rows {
             let key = if r.hourly() { h } else { h[..10].to_string() };
-            if timeline.last().map(|b| b.ts != key).unwrap_or(true) {
+            if timeline.last().is_none_or(|b| b.ts != key) {
                 timeline.push(Bucket {
                     ts: key,
                     count: 0,
                     by_severity: [0; 5],
                 });
             }
-            let b = timeline.last_mut().expect("pushed above");
-            b.count += n;
-            b.by_severity[sev.clamp(0, 4) as usize] += n;
+            if let Some(b) = timeline.last_mut() {
+                b.count += n;
+                b.by_severity[sev.clamp(0, 4) as usize] += n;
+            }
         }
         Ok((timeline, heatmap))
     }

@@ -162,17 +162,19 @@ impl Store {
     /// The [`AsnFacts`] of `asn`.
     pub async fn asn_facts(&self, asn: i64) -> Result<AsnFacts> {
         let field = |key: &str| sqlx::AssertSqlSafe(RDAP_FIELD.replace("{key}", key));
-        let mut rdap = vec![];
-        for key in ["org", "range", "abuse"] {
-            let rows: Vec<(String, i64)> = sqlx::query_as(field(key))
+        let rdap = async |key: &str| -> Result<Vec<(String, i64)>> {
+            Ok(sqlx::query_as(field(key))
                 .bind(crate::intel::RDAP)
                 .bind(asn)
                 .bind(ROLLUP_TOP)
                 .fetch_all(&self.pool)
-                .await?;
-            rdap.push(rows);
-        }
-        let [orgs, ranges, abuse]: [_; 3] = rdap.try_into().expect("three fields");
+                .await?)
+        };
+        let (orgs, ranges, abuse) = (
+            rdap("org").await?,
+            rdap("range").await?,
+            rdap("abuse").await?,
+        );
         Ok(AsnFacts {
             countries: sqlx::query_as(COUNTRIES)
                 .bind(asn)

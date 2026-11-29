@@ -268,7 +268,7 @@ pub fn flag(alpha2: &str) -> String {
         return String::new();
     }
     b.iter()
-        .map(|c| char::from_u32(0x1F1E6 + (c.to_ascii_uppercase() - b'A') as u32).unwrap())
+        .filter_map(|c| char::from_u32(0x1F1E6 + u32::from(c.to_ascii_uppercase() - b'A')))
         .collect()
 }
 

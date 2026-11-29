@@ -8,6 +8,7 @@ use std::collections::VecDeque;
 use std::io::Read;
 use std::sync::LazyLock;
 
+use super::pieces::regex;
 use data_encoding::{Encoding, HEXLOWER_PERMISSIVE, Specification};
 use regex::bytes::Regex;
 
@@ -30,22 +31,22 @@ const B64_RETRIES: usize = 8;
 
 /// A base64 run: a first line, then wrapped lines, then padding.
 static B64: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(
+    regex(&format!(
         r"(?-u)[A-Za-z0-9+/_-]{{{B64_MIN},}}(?:\r?\n[A-Za-z0-9+/_-]+)*={{0,2}}"
     ))
-    .expect("static regex")
 });
-static HEX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(r"(?-u)(?:[0-9A-Fa-f]{{2}}){{{},}}", HEX_MIN / 2)).expect("static regex")
-});
-static PERCENT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?-u)(?:[A-Za-z0-9_.~!*'()/:-]|%[0-9A-Fa-f]{2}){6,}").expect("static regex")
-});
-static BACKSLASH_X: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?-u)(?:\\x[0-9A-Fa-f]{2}){4,}").expect("static regex"));
+static HEX: LazyLock<Regex> =
+    LazyLock::new(|| regex(&format!(r"(?-u)(?:[0-9A-Fa-f]{{2}}){{{},}}", HEX_MIN / 2)));
+static PERCENT: LazyLock<Regex> =
+    LazyLock::new(|| regex(r"(?-u)(?:[A-Za-z0-9_.~!*'()/:-]|%[0-9A-Fa-f]{2}){6,}"));
+static BACKSLASH_X: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)(?:\\x[0-9A-Fa-f]{2}){4,}"));
 
 /// Standard alphabet, no padding, and trailing bits ignored, as PHP's
 /// `base64_decode` and `base64 -d` do.
+#[expect(
+    clippy::expect_used,
+    reason = "a fixed, valid specification; unit tests decode with it"
+)]
 static BASE64_LENIENT: LazyLock<Encoding> = LazyLock::new(|| {
     let mut spec = Specification::new();
     spec.symbols

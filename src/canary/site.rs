@@ -115,8 +115,7 @@ pub fn bare_host(h: &str) -> Option<&str> {
             Some((ip, port)) if port.is_empty() || is_port(port) => Some(ip),
             _ => None,
         }
-    } else if h.matches(':').count() == 1 {
-        let (name, port) = h.split_once(':').expect("one colon");
+    } else if let Some((name, port)) = h.split_once(':').filter(|(_, p)| !p.contains(':')) {
         is_port(&format!(":{port}")).then_some(name)
     } else {
         Some(h)
@@ -153,7 +152,7 @@ pub(crate) fn is_public_name(n: &str) -> bool {
             "test",
             "invalid",
         ]
-        .contains(labels.last().expect("non-empty"))
+        .contains(labels.last().unwrap_or(&""))
 }
 
 #[cfg(test)]

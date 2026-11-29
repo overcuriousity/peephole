@@ -54,7 +54,13 @@ const INPUT: &str =
 /// are other functions.
 const FUNCTION: &str = r"(?:^|[^A-Za-z0-9_$>:])";
 
-fn regex(pattern: &str) -> Regex {
+/// A pattern written into this module (or a sibling): it compiles, and
+/// the unit tests run every one.
+#[expect(
+    clippy::expect_used,
+    reason = "fixed patterns from the source; unit tests compile each"
+)]
+pub(super) fn regex(pattern: &str) -> Regex {
     Regex::new(pattern).expect("static regex")
 }
 
@@ -198,6 +204,10 @@ pub struct Policy {
     never: Vec<String>,
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "the host list is compiled in; unit tests parse it"
+)]
 static EMBEDDED: LazyLock<Policy> = LazyLock::new(|| {
     toml::from_str(include_str!("../../../rules/evidence/shared_hosts.toml"))
         .expect("static host list")
@@ -903,7 +913,7 @@ fn fetched_names(text: &[u8]) -> HashSet<Vec<u8>> {
     let mut names = HashSet::new();
     let mut from = 0;
     while let Some(c) = PHP_FETCHED.captures_at(text, from) {
-        let name = c.get(1).expect("the pattern's only group");
+        let Some(name) = c.get(1) else { break };
         names.insert(name.as_bytes().to_ascii_lowercase());
         // The byte before the name is one `FUNCTION` reads.
         from = name.start() - 1;

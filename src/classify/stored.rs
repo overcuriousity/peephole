@@ -186,20 +186,26 @@ impl StoredRequest {
         v.labels == stored && i64::from(v.severity) == self.severity
     }
 
+    /// This request classified again by `c` under `scope`'s history.
+    async fn rerun(
+        &self,
+        pool: &SqlitePool,
+        c: &Classifier,
+        scope: History,
+    ) -> Result<Reclassified> {
+        let hist = self.history(pool, scope).await?;
+        let verdict = self.classify(c, &hist);
+        Ok(Reclassified {
+            scope,
+            hist,
+            verdict,
+        })
+    }
+
     /// This request classified again by `c` under both histories.
     pub async fn check(&self, pool: &SqlitePool, c: &Classifier) -> Result<RowCheck> {
-        let mut out = Vec::with_capacity(2);
-        for scope in [History::Seen, History::Own] {
-            let hist = self.history(pool, scope).await?;
-            let verdict = self.classify(c, &hist);
-            out.push(Reclassified {
-                scope,
-                hist,
-                verdict,
-            });
-        }
-        let own = out.pop().expect("two scopes");
-        let seen = out.pop().expect("two scopes");
+        let seen = self.rerun(pool, c, History::Seen).await?;
+        let own = self.rerun(pool, c, History::Own).await?;
         let agrees = self.stored_as(&seen.verdict) || self.stored_as(&own.verdict);
         Ok(RowCheck {
             row: self.clone(),

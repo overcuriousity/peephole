@@ -5,17 +5,26 @@
 use std::path::Path;
 use std::process::Command;
 
-fn main() {
-    build_stylesheet();
+/// A build step's outcome; the message names the file it failed on.
+type Step = Result<(), String>;
+
+fn main() -> Step {
+    build_stylesheet()?;
     stamp_assets();
-    embed_rules();
-    embed_evidence();
+    embed_rules()?;
+    embed_evidence()?;
     // The build's name: the commit for rolling builds, the tag for versioned
     // releases (both set by CI), "dev" otherwise.
     println!("cargo:rerun-if-env-changed=PEEPHOLE_VERSION");
     let version = std::env::var("PEEPHOLE_VERSION").unwrap_or_else(|_| "dev".into());
     println!("cargo:rustc-env=PEEPHOLE_VERSION={version}");
     println!("cargo:rustc-env=PEEPHOLE_COMMIT={}", commit());
+    Ok(())
+}
+
+/// A cargo-set environment variable.
+fn env(name: &str) -> Result<String, String> {
+    std::env::var(name).map_err(|e| format!("{name}: {e}"))
 }
 
 /// The commit the binary is built from (12 hex digits): `PEEPHOLE_COMMIT`,
@@ -62,11 +71,11 @@ fn commit() -> String {
 
 /// `assets/app.css` = `assets/css/*.css` in filename order (numeric prefixes
 /// order the cascade: tokens first). Generated and gitignored.
-fn build_stylesheet() {
+fn build_stylesheet() -> Step {
     println!("cargo:rerun-if-changed=assets/css");
     let dir = Path::new("assets/css");
     let mut names: Vec<String> = std::fs::read_dir(dir)
-        .expect("assets/css")
+        .map_err(|e| format!("assets/css: {e}"))?
         .filter_map(|e| e.ok())
         .filter(|e| e.file_type().map(|t| t.is_file()).unwrap_or(false))
         .map(|e| e.file_name().to_string_lossy().into_owned())
@@ -76,14 +85,15 @@ fn build_stylesheet() {
     let mut out = String::new();
     for name in &names {
         let body = std::fs::read_to_string(dir.join(name))
-            .unwrap_or_else(|e| panic!("assets/css/{name}: {e}"));
+            .map_err(|e| format!("assets/css/{name}: {e}"))?;
         out.push_str(&format!("/* ===== {name} ===== */\n{body}\n"));
     }
     let dest = Path::new("assets/app.css");
     // Only write when changed: cargo watches this file's mtime.
     if std::fs::read_to_string(dest).ok().as_deref() != Some(out.as_str()) {
-        std::fs::write(dest, &out).expect("assets/app.css");
+        std::fs::write(dest, &out).map_err(|e| format!("assets/app.css: {e}"))?;
     }
+    Ok(())
 }
 
 /// FNV-1a over the files pages reference by URL. Cache-busting query stamp.
@@ -110,41 +120,44 @@ fn stamp_assets() {
 /// every `rules/*.toml` (regular, not hidden), in name order, each text by
 /// `include_str!` so rustc tracks the file too. `classify::rules::BUILTIN`
 /// includes it; unit tests check that the rules parse and validate.
-fn embed_rules() {
+fn embed_rules() -> Step {
     println!("cargo:rerun-if-changed=rules");
-    let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
+    let manifest = env("CARGO_MANIFEST_DIR")?;
     let dir = Path::new(&manifest).join("rules");
     let mut names: Vec<String> = std::fs::read_dir(&dir)
-        .expect("rules/")
+        .map_err(|e| format!("rules/: {e}"))?
         .filter_map(|e| e.ok())
         .filter(|e| std::fs::metadata(e.path()).is_ok_and(|m| m.is_file()))
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|n| n.ends_with(".toml") && !n.starts_with('.'))
         .collect();
     names.sort();
-    assert!(!names.is_empty(), "no rules in {}", dir.display());
+    if names.is_empty() {
+        return Err(format!("no rules in {}", dir.display()));
+    }
     let mut out = String::from("&[\n");
     for name in &names {
         let path = dir.join(name);
         out.push_str(&format!(
             "    ({name:?}, include_str!({:?})),\n",
-            path.to_str().expect("rules path is UTF-8")
+            path.to_str()
+                .ok_or_else(|| format!("{}: not UTF-8", path.display()))?
         ));
     }
     out.push_str("]\n");
-    let dest = Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR")).join("builtin_rules.rs");
-    std::fs::write(dest, out).expect("builtin_rules.rs");
+    let dest = Path::new(&env("OUT_DIR")?).join("builtin_rules.rs");
+    std::fs::write(dest, out).map_err(|e| format!("builtin_rules.rs: {e}"))
 }
 
 /// The evidence catalogues (`rules/evidence/*.toml`, see
 /// `store::evidence`) by name. A file added there is built in without a
 /// code change (the AS-type list, when one is bundled).
-fn embed_evidence() {
-    let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
+fn embed_evidence() -> Step {
+    let manifest = env("CARGO_MANIFEST_DIR")?;
     let dir = Path::new(&manifest).join("rules").join("evidence");
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut names: Vec<String> = std::fs::read_dir(&dir)
-        .expect("rules/evidence/")
+        .map_err(|e| format!("rules/evidence/: {e}"))?
         .filter_map(|e| e.ok())
         .filter(|e| std::fs::metadata(e.path()).is_ok_and(|m| m.is_file()))
         .map(|e| e.file_name().to_string_lossy().into_owned())
@@ -156,10 +169,11 @@ fn embed_evidence() {
         let path = dir.join(name);
         out.push_str(&format!(
             "    ({name:?}, include_str!({:?})),\n",
-            path.to_str().expect("rules path is UTF-8")
+            path.to_str()
+                .ok_or_else(|| format!("{}: not UTF-8", path.display()))?
         ));
     }
     out.push_str("]\n");
-    let dest = Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR")).join("builtin_evidence.rs");
-    std::fs::write(dest, out).expect("builtin_evidence.rs");
+    let dest = Path::new(&env("OUT_DIR")?).join("builtin_evidence.rs");
+    std::fs::write(dest, out).map_err(|e| format!("builtin_evidence.rs: {e}"))
 }

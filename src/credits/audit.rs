@@ -446,7 +446,8 @@ pub fn seed(job_uid: &str, done_hlc: u64) -> [u8; 32] {
 
 /// Whether the scan of `seed` is designated for a bought audit.
 pub fn designated(seed: &[u8; 32]) -> bool {
-    let x = u64::from_be_bytes(seed[..8].try_into().expect("8 bytes"));
+    let [a, b, c, d, e, f, g, h, ..] = *seed;
+    let x = u64::from_be_bytes([a, b, c, d, e, f, g, h]);
     (x as f64) < AUDIT_RATE * (u64::MAX as f64 + 1.0)
 }
 

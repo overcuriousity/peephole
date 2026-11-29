@@ -216,8 +216,9 @@ pub fn served(
 /// What the derived tables store for a value: the first 8 bytes of its
 /// SHA-256, big-endian.
 pub fn hash(value: &str) -> i64 {
-    let d = Sha256::digest(value.as_bytes());
-    i64::from_be_bytes(d[..8].try_into().expect("8 bytes"))
+    let d: [u8; 32] = Sha256::digest(value.as_bytes()).into();
+    let [a, b, c, e, f, g, h, i, ..] = d;
+    i64::from_be_bytes([a, b, c, e, f, g, h, i])
 }
 
 #[cfg(test)]
