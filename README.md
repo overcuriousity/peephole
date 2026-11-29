@@ -101,6 +101,8 @@ start. Then open `https://<your-domain>/enroll` and register your first
 security key with the one-time token the installer prints. Details:
 [Install](docs/operations.md#install).
 
+Without internet access: [Airgapped install](AIRGAP.md). On a phone: [peephole-android](https://github.com/overcuriousity/peephole-android) pairs by QR code.
+
 ## Documentation
 
 | Page | For |
