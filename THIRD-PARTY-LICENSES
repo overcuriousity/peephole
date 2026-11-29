@@ -10459,8 +10459,8 @@ the following restrictions:
 Fonts
 ===============================================================================
 
-assets/fonts/inter-*.woff2: Inter, Latin subset
-Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+assets/fonts/atkinson-next-*.woff2: Atkinson Hyperlegible Next, Latin subset
+Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
 
 assets/fonts/jetbrains-mono-*.woff2: JetBrains Mono, Latin subset
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
