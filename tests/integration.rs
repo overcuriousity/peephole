@@ -1891,9 +1891,15 @@ async fn assets_and_security_headers() {
         .unwrap();
     assert!(csp.contains("script-src 'self'"));
     assert!(csp.contains("frame-ancestors 'none'"));
+    // Plain http (secure_cookies = false): the Origin survives, no HSTS.
     assert_eq!(
         resp.headers().get("referrer-policy").unwrap(),
-        "no-referrer"
+        "same-origin"
+    );
+    assert!(resp.headers().get("strict-transport-security").is_none());
+    assert_eq!(
+        resp.headers().get("cross-origin-opener-policy").unwrap(),
+        "same-origin"
     );
     assert_eq!(
         resp.headers().get("x-content-type-options").unwrap(),
