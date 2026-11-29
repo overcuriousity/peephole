@@ -5,13 +5,19 @@
 use std::collections::BTreeMap;
 
 const TOKENS: &str = include_str!("../assets/css/00-tokens.css");
-const BACKGROUNDS: [&str; 3] = ["--color-bg-base", "--color-bg-surface", "--color-bg-elevated"];
+const BACKGROUNDS: [&str; 3] = [
+    "--color-bg-base",
+    "--color-bg-surface",
+    "--color-bg-elevated",
+];
 
 type Theme = BTreeMap<String, String>;
 
 /// The declarations of the block that opens at the first `{` after `selector`.
 fn block<'a>(css: &'a str, selector: &str) -> &'a str {
-    let at = css.find(selector).unwrap_or_else(|| panic!("no {selector} block"));
+    let at = css
+        .find(selector)
+        .unwrap_or_else(|| panic!("no {selector} block"));
     let open = at + css[at..].find('{').unwrap() + 1;
     let close = open + css[open..].find('}').unwrap();
     &css[open..close]
@@ -44,7 +50,9 @@ fn themes() -> (Theme, Theme) {
 }
 
 fn rgb(hex: &str) -> [f64; 3] {
-    let h = hex.strip_prefix('#').unwrap_or_else(|| panic!("{hex} is not a hex colour"));
+    let h = hex
+        .strip_prefix('#')
+        .unwrap_or_else(|| panic!("{hex} is not a hex colour"));
     assert_eq!(h.len(), 6, "{hex}");
     let c = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).unwrap() as f64;
     [c(0), c(2), c(4)]
@@ -53,7 +61,11 @@ fn rgb(hex: &str) -> [f64; 3] {
 fn luminance([r, g, b]: [f64; 3]) -> f64 {
     let lin = |c: f64| {
         let c = c / 255.0;
-        if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+        if c <= 0.04045 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
     };
     0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 }
@@ -86,7 +98,8 @@ impl Check<'_> {
     fn floor(&mut self, what: &str, fg: [f64; 3], bg: [f64; 3], floor: f64) {
         let r = ratio(fg, bg);
         if r < floor {
-            self.failures.push(format!("{}: {what} is {r:.2}, needs {floor}", self.theme));
+            self.failures
+                .push(format!("{}: {what} is {r:.2}, needs {floor}", self.theme));
         }
     }
 }
@@ -95,7 +108,10 @@ fn each_theme(mut f: impl FnMut(&Theme, &mut Check)) {
     let (light, dark) = themes();
     let mut failures = Vec::new();
     for (name, theme) in [("light", &light), ("dark", &dark)] {
-        let mut c = Check { theme: name, failures: Vec::new() };
+        let mut c = Check {
+            theme: name,
+            failures: Vec::new(),
+        };
         f(theme, &mut c);
         failures.extend(c.failures);
     }
@@ -106,16 +122,48 @@ fn each_theme(mut f: impl FnMut(&Theme, &mut Check)) {
 fn every_manifest_pair_meets_its_floor_in_both_themes() {
     each_theme(|t, c| {
         for bg in BACKGROUNDS {
-            c.floor(&format!("fg-primary on {bg}"), color(t, "--color-fg-primary"), color(t, bg), 7.0);
-            for fg in ["fg-secondary", "fg-muted", "accent", "danger", "warning", "success"] {
+            c.floor(
+                &format!("fg-primary on {bg}"),
+                color(t, "--color-fg-primary"),
+                color(t, bg),
+                7.0,
+            );
+            for fg in [
+                "fg-secondary",
+                "fg-muted",
+                "accent",
+                "danger",
+                "warning",
+                "success",
+            ] {
                 let token = format!("--color-{fg}");
-                c.floor(&format!("{fg} on {bg}"), color(t, &token), color(t, bg), 4.5);
+                c.floor(
+                    &format!("{fg} on {bg}"),
+                    color(t, &token),
+                    color(t, bg),
+                    4.5,
+                );
             }
-            c.floor(&format!("border-control on {bg}"), color(t, "--color-border-control"), color(t, bg), 3.0);
+            c.floor(
+                &format!("border-control on {bg}"),
+                color(t, "--color-border-control"),
+                color(t, bg),
+                3.0,
+            );
         }
-        c.floor("accent-fg on accent", color(t, "--color-accent-fg"), color(t, "--color-accent"), 4.5);
+        c.floor(
+            "accent-fg on accent",
+            color(t, "--color-accent-fg"),
+            color(t, "--color-accent"),
+            4.5,
+        );
         for bg in ["--color-bg-hover", "--color-bg-active"] {
-            c.floor(&format!("fg-secondary on {bg}"), color(t, "--color-fg-secondary"), color(t, bg), 4.5);
+            c.floor(
+                &format!("fg-secondary on {bg}"),
+                color(t, "--color-fg-secondary"),
+                color(t, bg),
+                4.5,
+            );
         }
     });
 }
@@ -138,7 +186,8 @@ fn severity_and_label_family_text_is_readable_on_every_surface_and_its_tint() {
         let dim = percent(t, "--alpha-dim");
         let card = color(t, "--color-bg-elevated");
         let inks = (0..5).map(|n| format!("--sev-{n}")).chain(
-            ["recon", "exposure", "inject", "impact", "interact", "bot"].map(|f| format!("--cat-{f}")),
+            ["recon", "exposure", "inject", "impact", "interact", "bot"]
+                .map(|f| format!("--cat-{f}")),
         );
         for ink in inks {
             let fg = color(t, &ink);
@@ -148,7 +197,12 @@ fn severity_and_label_family_text_is_readable_on_every_surface_and_its_tint() {
             c.floor(&format!("{ink} on its tint"), fg, mix(fg, dim, card), 4.5);
         }
         for bg in BACKGROUNDS {
-            c.floor(&format!("brand on {bg}"), color(t, "--color-brand"), color(t, bg), 4.5);
+            c.floor(
+                &format!("brand on {bg}"),
+                color(t, "--color-brand"),
+                color(t, bg),
+                4.5,
+            );
         }
     });
 }
@@ -160,10 +214,20 @@ fn text_on_the_ramp_steps_is_readable() {
         let card = color(t, "--color-bg-elevated");
         let step3 = mix(accent, percent(t, "--ramp-step-3"), card);
         c.floor("ramp-3-fg on ramp-3", color(t, "--ramp-3-fg"), step3, 4.5);
-        c.floor("fg-secondary on ramp-0", color(t, "--color-fg-secondary"), color(t, "--ramp-0"), 4.5);
+        c.floor(
+            "fg-secondary on ramp-0",
+            color(t, "--color-fg-secondary"),
+            color(t, "--ramp-0"),
+            4.5,
+        );
         for step in ["--ramp-step-1", "--ramp-step-2"] {
             let bg = mix(accent, percent(t, step), card);
-            c.floor(&format!("fg-primary on {step}"), color(t, "--color-fg-primary"), bg, 4.5);
+            c.floor(
+                &format!("fg-primary on {step}"),
+                color(t, "--color-fg-primary"),
+                bg,
+                4.5,
+            );
         }
     });
 }
@@ -172,8 +236,16 @@ fn text_on_the_ramp_steps_is_readable() {
 fn no_background_or_body_text_is_pure_black_or_white() {
     let (light, dark) = themes();
     for theme in [&light, &dark] {
-        for token in ["--color-bg-base", "--color-bg-surface", "--color-fg-primary"] {
-            assert!(!["#000000", "#ffffff"].contains(&theme[token].as_str()), "{token} is {}", theme[token]);
+        for token in [
+            "--color-bg-base",
+            "--color-bg-surface",
+            "--color-fg-primary",
+        ] {
+            assert!(
+                !["#000000", "#ffffff"].contains(&theme[token].as_str()),
+                "{token} is {}",
+                theme[token]
+            );
         }
     }
 }
