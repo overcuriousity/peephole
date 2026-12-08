@@ -33,7 +33,7 @@ futures = "0.3"
 hyper = { version = "1", features = ["server", "http1", "http2"] }
 hyper-util = { version = "0.1", features = ["server", "server-auto", "http1", "http2", "tokio", "service"] }
 ipnet = { version = "2", features = ["serde"] }
-maxminddb = "0.32"
+maxminddb = "0.33"
 md-5 = "0.11"
 # Multipart bodies of trap uploads (MIK-121), parsed from the buffered
 # body with size limits; the same parser axum's `multipart` feature uses.
@@ -42,7 +42,7 @@ multer = "3"
 parquet = { version = "60", default-features = false, features = ["arrow", "zstd"] }
 quick-xml = "0.42"
 # The pairing QR, rendered server-side as SVG (no image codecs, no JS).
-qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 rand = "0.10"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 # A substring found from the end in linear time (the X-ray's places).
@@ -75,7 +75,7 @@ uuid = { version = "1", features = ["v4"] }
 # server-side (webauthn_states table), keyed by a random id, single-use and
 # short-lived — the client only ever sees the id, never the challenge or the
 # credential list — so the "attacker controls the state" risk does not apply.
-webauthn-rs = { version = "0.5", features = ["danger-allow-state-serialisation"] }
+webauthn-rs = { version = "0.6", features = ["danger-allow-state-serialisation"] }
 x509-parser = "0.18"
 # The admin's export of dropped files: one deflated entry, ZipCrypto with
 # the password `infected` (a handling convention; nothing is ever read).
@@ -85,8 +85,8 @@ zstd = "0.14"
 [dev-dependencies]
 bytes = "1"
 tempfile = "3"
-webauthn-authenticator-rs = { version = "0.5", features = ["softpasskey"] }
-webauthn-rs-proto = "0.5"
+webauthn-authenticator-rs = { version = "0.6", features = ["softpasskey"] }
+webauthn-rs-proto = "0.6"
 
 [lints.rust]
 unsafe_code = "forbid"
