@@ -95,7 +95,7 @@ nginx -t && systemctl reload nginx
 ```
 
 With a trap on the same machine, add the stream config as well
-(`--nginx-stream-example`, see [Operations › nginx](operations.md#nginx)).
+(`--nginx-stream-example`, see [Operations › nginx](docs/operations.md#nginx)).
 In `/etc/peephole/config.toml`, `rp_id = "peephole.lan"` and
 `origin = "https://peephole.lan"`.
 
